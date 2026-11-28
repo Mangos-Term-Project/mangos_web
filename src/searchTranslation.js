@@ -1,8 +1,6 @@
 // Turns a picture search typed in Spanish or French into English without the
-// online translator when we already know the answer: a vocabulary word
-// ("libro" -> "book") or a suggested search the page showed translated
-// ("soldados de uniforme" -> "soldiers in uniform"). Then the search gives
-// exactly the same pictures as in English.
+// online translator when it is a vocabulary word ("libro" -> "book"). Then the
+// search gives exactly the same pictures as in English.
 import { WORD_TRANSLATIONS } from './data/wordTranslations.js'
 
 const ARTICLES = {
@@ -38,12 +36,6 @@ function known(language) {
 		knownByLanguage.set(language, map)
 	}
 	return knownByLanguage.get(language)
-}
-
-// Remembers a suggested search the page showed translated, so typing it gives the English search.
-export function rememberTranslation(language, translated, english) {
-	const key = normalize(translated ?? '', language)
-	if (key && english && translated !== english) known(language).set(key, english)
 }
 
 // The English for a Spanish or French search, or null when it is not a word we know.
