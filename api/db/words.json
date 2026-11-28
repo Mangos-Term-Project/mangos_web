@@ -232,13 +232,15 @@
     "senses": [
       {
         "definition": "Found often or shared by many people.",
-        "search_phrase": "everyday objects",
-        "more_searches": [],
+        "search_phrase": "pigeons in the city",
+        "more_searches": [
+          "dandelion field"
+        ],
         "pixabay_image_ids": [
-          8835018,
-          10365694,
-          2127510,
-          1300645
+          3346417,
+          3517971,
+          3382663,
+          2253292
         ]
       }
     ]
