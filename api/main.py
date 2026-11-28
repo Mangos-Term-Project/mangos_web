@@ -362,7 +362,11 @@ SOLDIER_WORDS = {"soldier", "soldiers", "army", "armies", "military", "troops", 
 
 # Pictures that are fine in general but make no sense for one search, by Pixabay ID.
 # "shot": a wasp (its photographer called it a macro shot).
-HIDDEN_FOR_SEARCH = {"shot": {5595906}}
+# "kitchen": a lemon pattern and a plain white cup.
+HIDDEN_FOR_SEARCH = {
+    "shot": {5595906},
+    "kitchen": {6712130, 5063295},
+}
 
 
 def without_hidden(result: dict[str, Any], query: str) -> dict[str, Any]:
