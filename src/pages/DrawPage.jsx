@@ -3,7 +3,7 @@ import { FaSearch } from "react-icons/fa";
 import { useNavigate, useParams } from 'react-router-dom'
 import { getNextWord, saveFlashCard as saveFlashCardRequest, updateFlashCardDrawing } from '../api/flashcards.js'
 import { translateDefinition, translateSearchToEnglish, useLanguage } from '../i18n.jsx'
-import { knownEnglish, rememberTranslation } from '../searchTranslation.js'
+import { knownEnglish } from '../searchTranslation.js'
 import '../styles/DrawPage.css'
 
 function getDrawingCursor(tool, brushSize) {
@@ -364,24 +364,8 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 		[isLoadingWord, wordError, currentWord],
 	)
 	const showPartOfSpeech = hints.length > 1
-	// Definitions and suggested searches shown in the learner's language. The word itself
-	// stays in English, and "Search for this" still searches the English phrase.
-	const [translatedHints, setTranslatedHints] = useState({})
-
-	useEffect(() => {
-		let cancelled = false
-		const texts = [...new Set(hints.flatMap((hint) => hint.senses.flatMap((sense) => [
-			sense.definition, sense.searchPhrase, ...(sense.moreSearches ?? []),
-		])))]
-		Promise.all(texts.map(async (text) => [text, await translateDefinition(text, language)]))
-			.then((entries) => {
-				// Typing a suggestion exactly as shown (in Spanish or French) searches the English phrase.
-				for (const [english, translated] of entries) rememberTranslation(language, translated, english)
-				if (!cancelled) setTranslatedHints(Object.fromEntries(entries))
-			})
-		return () => { cancelled = true }
-	}, [currentWord, hints, language])
-	const translateHint = (text) => translatedHints[text] ?? text
+	// The word's meaning and suggested searches always stay in English (the team's choice);
+	// only the labels around them follow the selected language.
 
 	const pickedGroups = picked && picked.word === currentWord?.word ? picked.groups : null
 	// Search results show as one group; hand-picked pictures show one group per part of speech.
@@ -435,11 +419,11 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 									{hint.senses.map((sense, index) => (
 										<div className="word-hint-sense" key={sense.searchPhrase}>
 											<p>
-												<strong>{hint.senses.length > 1 ? `${t('Meaning')} ${index + 1}:` : `${t('Meaning')}:`}</strong> {translateHint(sense.definition)}
+												<strong>{hint.senses.length > 1 ? `${t('Meaning')} ${index + 1}:` : `${t('Meaning')}:`}</strong> <span lang="en">{sense.definition}</span>
 											</p>
 											<p>
 												{t(sense.moreSearches?.length ? 'Suggested picture searches:' : 'Suggested picture search:')}{' '}
-												<strong>{[sense.searchPhrase, ...(sense.moreSearches ?? [])].map(translateHint).join(' · ')}</strong>
+												<strong lang="en">{[sense.searchPhrase, ...(sense.moreSearches ?? [])].join(' · ')}</strong>
 											</p>
 											<button
 												className="use-hint-button"
