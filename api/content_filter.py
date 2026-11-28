@@ -17,8 +17,28 @@ BLOCKED_WORDS = {
     # rude words
     "shit", "shitty", "crap", "fuck", "fucking", "damn", "bitch", "ass", "asshole", "bastard", "hell", "piss",
     "wtf", "stupid", "idiot", "sucks",
+    # other forms and vulgar words (matching is by whole word, so each form is listed)
+    "fuck", "fucks", "fucked", "fucker", "fuckers", "fuckin", "motherfucker", "motherfucking", "fuk", "fck",
+    "shits", "shitting", "bullshit", "bitches", "bitchy", "asses", "dumbass", "jackass", "damned", "goddamn",
+    "bastards", "dick", "dicks", "cock", "cocks", "pussy", "cunt", "cunts", "twat", "prick", "wanker", "whore",
+    "whores", "slut", "sluts", "boob", "boobs", "tits", "titties", "penis", "vagina", "dildo",
+    "horny", "pervert", "milf", "nsfw", "xxx",
+    # slurs (racist, homophobic, ableist); kept so they can never be searched or shown in tags
+    "nigger", "niggers", "nigga", "niggas", "chink", "chinks", "spic", "spics", "wetback", "kike", "kikes",
+    "gook", "gooks", "raghead", "towelhead", "beaner", "beaners", "coon", "coons", "jap", "japs", "paki",
+    "pakis", "tranny", "trannies", "fag", "fags", "faggot", "faggots", "dyke", "dykes",
+    "retarded", "spaz", "nazi", "nazis", "kkk", "sht", "btch", "fcking", "fckin", "phuck", "biatch", "fk", "ahole", "fking",
+    # deliberate misspellings (close-enough matching would also block duck, luck, shot, witch)
+    "fuq", "fuc", "fukk", "fukc", "fuks", "fukin", "fucc", "phuk", "shyt", "shiet", "sheit", "bich", "biach",
+    "beyotch", "azz", "azzhole", "arse", "arsehole", "cnt", "dik", "dikk", "kunt", "hore", "sloot", "fack", "facking", "shet", "fook", "fooking", "nigah",
+    # Spanish and French rude words, checked as typed (the translator often gets them wrong)
+    "mierda", "puta", "puto", "joder", "coño", "cabrón", "cabron", "pendejo", "pendeja", "carajo", "chingar",
+    "chingada", "verga", "gilipollas", "idiota", "estúpido", "estupido", "imbécil", "imbecil",
+    "merde", "putain", "connard", "connasse", "salope", "enculé", "encule", "bordel", "conne",
+    "foutre", "nique", "niquer", "couille", "couilles", "débile", "crétin",
     # adult themes
-    "sex", "sexy", "nude", "naked", "nudity", "erotic", "lingerie", "bikini", "underwear", "topless", "kiss",
+    "sex", "sexy", "sexual", "sexo", "sexe", "porn", "porno", "nu", "nue", "desnudo", "desnuda",
+    "nude", "naked", "nudity", "erotic", "lingerie", "bikini", "underwear", "topless", "kiss",
     "kissing", "romance", "romantic", "lovers", "seduction", "flirt",
     # violence and fear
     "gun", "guns", "pistol", "rifle", "weapon", "weapons", "shooter", "sniper", "crosshair",
@@ -32,24 +52,129 @@ BLOCKED_WORDS = {
     "armageddon", "destruction", "warfare", "combat", "sword", "swords", "spear", "mercenary",
     # toilet words: harmless, but not what a classroom wants on screen ("toilet" itself stays allowed)
     "poop", "poops", "pooping", "poo", "pee", "pees", "peeing", "fart", "farts", "farting", "butt", "butts",
-    "potty", "diaper", "diapers", "booger", "boogers", "toilet humor",
+    "potty", "diaper", "diapers", "booger", "boogers", "toilet humor", "weewee", "poopoo",
+    # the same in Spanish and French: searches typed in those languages are checked as typed too
+    "caca", "popo", "popó", "pipi", "pipí", "pis", "pedo", "pedos", "culo", "prout", "zizi", "crotte",
     # alcohol, drugs, gambling
-    "beer", "wine", "alcohol", "drunk", "cocktail", "whiskey", "vodka", "cigarette", "smoking", "drugs",
+    "beer", "wine", "alcohol", "alcoholic", "liquor", "booze", "tequila", "rum", "mezcal", "drunk", "cocktail", "whiskey", "vodka", "cigarette", "smoking", "drugs",
     "cannabis", "marijuana", "casino", "gambling",
     # symbols that confused earlier reviews
     "occult", "illuminati", "pentagram",
 }
 
-_WORD = re.compile(r"[a-z]+(?: [a-z]+)?")
+# Misspellings one typo away from these words are blocked too ("fcuk", "biitch", "cnut"):
+# one letter changed, added or missing, or two neighbouring letters swapped.
+TYPO_CHECKED_WORDS = {"fuck", "fucker", "fucking", "shit", "shitty", "bitch", "bitches", "cunt", "slut", "whore", "dick", "pussy", "asshole", "nigger", "nigga", "faggot", "porn", "boobs", "penis", "dildo"}
+# Real English words one typo away from those, which must stay searchable (duck, pitch, aunt...).
+# Generated from a public English word list (github.com/dwyl/english-words), minus rude entries.
+# Re-check this list when adding to TYPO_CHECKED_WORDS.
+REAL_WORDS_NEAR_BLOCKED = {
+    "niger",  # the country (place names are not in the word list)
+    "aitch", "aitches", "aunt", "batch", "batches", "bick", "bigger", "bilch", "birch", "birches", "bitched",
+    "blobs", "bobs", "booby", "books", "booms", "boons", "boors", "boos", "boots", "born", "botch", "botches",
+    "britches", "buck", "bucker", "bucking", "bunt", "bussy", "butch", "butches", "cant", "cent", "chit",
+    "chitty", "chore", "cont", "corn", "count", "crunt", "cuit", "cult", "cuna", "cund", "cunit", "curt",
+    "cust", "deck", "denis", "dice", "dich", "dict", "dido", "digger", "dilo", "dink", "dirk", "disk", "ditch",
+    "ditches", "dock", "dorn", "duck", "ducker", "ducking", "dunt", "fangot", "fitch", "fitches", "fuci",
+    "fulk", "funk", "funker", "funking", "funt", "fusk", "fussy", "gigger", "glut", "guck", "gussy", "hick",
+    "hitch", "hitches", "horn", "huck", "hunt", "hussy", "itch", "itches", "jigger", "juck", "junt", "kick",
+    "lenis", "lick", "ligger", "litch", "lorn", "luck", "lucking", "lunt", "maggot", "mick", "mitch", "morn",
+    "muck", "mucker", "mucking", "munt", "mussy", "nagger", "nick", "nigher", "nigua", "nitch", "norn", "peins",
+    "pends", "penes", "pens", "peris", "pern", "pernis", "phit", "pick", "pirn", "pitch", "pitches", "poon",
+    "porc", "pore", "pork", "porr", "port", "pory", "possy", "puck", "pucker", "pudsy", "punt", "pursy",
+    "pushy", "puss", "rick", "rigger", "ruck", "rucker", "rucking", "runt", "saut", "scut", "seit", "shat",
+    "shia", "shift", "shifty", "shih", "shik", "shim", "shin", "shinty", "ship", "shipt", "shirt", "shirty",
+    "shist", "shita", "shiv", "shore", "shot", "shotty", "shpt", "shut", "sick", "sigger", "sitch", "skit",
+    "skitty", "slat", "slit", "slitty", "slot", "slub", "slud", "slue", "slug", "sluit", "slum", "slup", "slur",
+    "smit", "smut", "snigger", "snit", "sorn", "spit", "sput", "stut", "suck", "sucker", "sucking", "suit",
+    "sunt", "sussy", "thore", "tick", "tigger", "torn", "tuck", "tucker", "tucking", "vick", "whare", "where",
+    "whit", "whole", "whone", "whorl", "whorle", "whort", "whose", "wick", "wigger", "witch", "witches", "wore",
+    "worn", "yuck", "yucker", "yucking", "zigger"
+}
+
+_LETTERS = re.compile(r"[^\W\d_]+")  # runs of letters, including accented ones ("pipí")
+# Symbols used to disguise a word inside it: "f*ck", "sh!t", "b!tch" are read as "fck", "sht", "btch".
+_DISGUISE = re.compile(r"(?<=\w)[*!@$#%.]+(?=\w)")
 
 
-def _words(text):
-    words = set(re.findall(r"[a-z]+", text.lower()))
-    tokens = re.findall(r"[a-z]+", text.lower())
-    words.update(f"{a} {b}" for a, b in zip(tokens, tokens[1:]))  # two-word entries such as "dead body"
+# Three or more of the same letter ("fuuuuck", "shiiiit"); English words almost never have this.
+_STRETCHED = re.compile(r"(.)\1{2,}")
+
+
+def _spelled_out(tokens):
+    """Single letters typed apart ("f u c k") joined back into words."""
+    joined, run = [], []
+    for token in tokens + [""]:
+        if len(token) == 1:
+            run.append(token)
+            continue
+        if len(run) >= 3:
+            joined.append("".join(run))
+        run = []
+    return joined
+
+
+# Numbers and symbols used as letters ("sh1t", "@ss", "b!tch"). "1" can be i or l ("he11").
+_LOOKALIKE_I = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "9": "g",
+                              "@": "a", "$": "s", "!": "i", "|": "l", "+": "t"})
+_LOOKALIKE_L = str.maketrans({"1": "l", "!": "l"})
+_RAW = re.compile(r"[\w@$!|+*.#%]+")
+# Letters that sound or look alike: "fvck", "phuck".
+_SOUNDALIKE = ((re.compile(r"v"), "u"), (re.compile(r"ph"), "f"))
+
+
+def _lookalike_words(text):
+    """Words written with numbers or symbols for letters, read as letters."""
+    words = []
+    for raw in _RAW.findall(text):
+        if raw.isalpha():
+            continue
+        for variant in (raw.translate(_LOOKALIKE_I), raw.translate(_LOOKALIKE_L).translate(_LOOKALIKE_I)):
+            words += _LETTERS.findall(_DISGUISE.sub("", variant))
     return words
 
 
-def is_blocked(text):
-    """True when text (a search or a picture's tags) contains a blocked word."""
-    return bool(_words(text or "") & BLOCKED_WORDS)
+def _words(text):
+    text = text.lower()
+    plain = _LETTERS.findall(text)
+    tokens = plain + _LETTERS.findall(_DISGUISE.sub("", text)) + _spelled_out(plain) + _lookalike_words(text)
+    # "fvck" is also checked as "fuck" (only as an extra spelling, so "very" is still allowed).
+    tokens += [pattern.sub(letter, t) for t in tokens for pattern, letter in _SOUNDALIKE if pattern.search(t)]
+    # "fuuuuck" is checked as "fuck" and "fuuck", so stretched words match whatever their spelling.
+    tokens += [_STRETCHED.sub(repeat, t) for t in tokens if _STRETCHED.search(t) for repeat in (r"\1", r"\1\1")]
+    words = set(tokens)
+    words.update(f"{a} {b}" for a, b in zip(plain, plain[1:]))  # two-word entries such as "dead body"
+    return words
+
+
+# Rude only in French, normal words elsewhere: "con" is "with" in Spanish and
+# "bite" is English. Blocked only in searches typed in French mode.
+FRENCH_ONLY_WORDS = {"con", "cons", "bite", "bites"}
+
+
+def _one_typo_apart(a, b):
+    """True when a and b differ by one letter changed, added or missing, or two neighbours swapped."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        diff = [i for i in range(len(a)) if a[i] != b[i]]
+        return len(diff) == 1 or (len(diff) == 2 and diff[1] == diff[0] + 1
+                                   and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]])
+    shorter, longer = sorted((a, b), key=len)
+    return any(longer[:i] + longer[i + 1:] == shorter for i in range(len(longer)))
+
+
+def _misspelled_blocked_word(words):
+    return any(len(word) >= 4 and " " not in word and word not in REAL_WORDS_NEAR_BLOCKED
+               and any(_one_typo_apart(word, blocked) for blocked in TYPO_CHECKED_WORDS)
+               for word in words)
+
+
+def is_blocked(text, language="en"):
+    """True when text (a search or a picture's tags) contains a blocked word.
+
+    language is the language the learner typed in ("en", "es" or "fr").
+    """
+    words = _words(text or "")
+    return (bool(words & BLOCKED_WORDS) or (language == "fr" and bool(words & FRENCH_ONLY_WORDS))
+            or _misspelled_blocked_word(words))

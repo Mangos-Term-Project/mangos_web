@@ -11,8 +11,8 @@ reaches real users. Needs Docker Desktop (running), Node, and Python 3.10 or new
 3. In the repository-root `.env` file, point the app at the local services
    (`PIXABAY_API_KEY` is needed for picture search; ask the team for it):
    ```
-   DATABASE_URL=postgresql://mangos:mangos_local_only@127.0.0.1:55432/mangos
-   REDIS_URL=redis://127.0.0.1:56379/0
+   DATABASE_URL=postgresql://mangos:mangos_local_only@127.0.0.1:15432/mangos
+   REDIS_URL=redis://127.0.0.1:16379/0
    PIXABAY_API_KEY=...
    ```
 4. From the repository root, start PostgreSQL and Redis and build the database (tables and words):

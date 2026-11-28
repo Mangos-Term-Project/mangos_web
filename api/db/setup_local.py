@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sync_words import ROOT, is_local, sync  # noqa: E402
 
 SCHEMA = ROOT / "api" / "db" / "schema.sql"
-LOCAL_URL = "postgresql://mangos:mangos_local_only@127.0.0.1:55432/mangos"
+LOCAL_URL = "postgresql://mangos:mangos_local_only@127.0.0.1:15432/mangos"
 
 
 def main() -> None:

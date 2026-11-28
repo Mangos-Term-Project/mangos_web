@@ -5,7 +5,8 @@
 #   python api/db/setup_local.py                        # tables + words
 #   docker compose -f docker-compose.local.yml down -v   # stop and delete local data
 #
-# Ports listen on 127.0.0.1 only. The password is a fixed local-only value,
+# Ports listen on 127.0.0.1 only, below 49152: Windows reserves random blocks of higher
+# ports after a restart (it refused 56379 once). The password is a fixed local-only value,
 # not a credential for any real service.
 name: mangos-dev
 
@@ -17,7 +18,7 @@ services:
       POSTGRES_PASSWORD: mangos_local_only
       POSTGRES_DB: mangos
     ports:
-      - "127.0.0.1:55432:5432"
+      - "127.0.0.1:15432:5432"
     volumes:
       - mangos-dev-postgres:/var/lib/postgresql/data
     healthcheck:
@@ -29,7 +30,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "127.0.0.1:56379:6379"
+      - "127.0.0.1:16379:6379"
 
 volumes:
   mangos-dev-postgres:
