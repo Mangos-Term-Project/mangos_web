@@ -576,7 +576,7 @@ export const WORD_TRANSLATIONS = {
 			interesting: "intéressant",
 			large: "énorme, vaste",
 			last: "dernier",
-			late: "en retard, tard",
+			late: "en retard, tard, retard",
 			left: "gauche",
 			legal: "légal",
 			light: "léger",

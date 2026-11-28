@@ -360,6 +360,21 @@ SOLDIER_WORDS = {"soldier", "soldiers", "army", "armies", "military", "troops", 
                  "pelea", "luchar", "soldat", "soldats", "armée", "armées", "militaire", "militaires", "bataille",
                  "batailles", "combattre"}
 
+# Pictures that are fine in general but make no sense for one search, by Pixabay ID.
+# "shot": a wasp (its photographer called it a macro shot).
+# "kitchen": a lemon pattern and a plain white cup.
+HIDDEN_FOR_SEARCH = {
+    "shot": {5595906},
+    "kitchen": {6712130, 5063295},
+}
+
+
+def without_hidden(result: dict[str, Any], query: str) -> dict[str, Any]:
+    hidden = HIDDEN_FOR_SEARCH.get(query, set())
+    if not hidden:
+        return result
+    return result | {"images": [image for image in result.get("images", []) if image.get("id") not in hidden]}
+
 
 def is_war_search(text: str) -> bool:
     """Any search that mentions war ("fighting for war"), or is just one war word ("soldiers").
@@ -411,7 +426,7 @@ def search_images(
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
-            return json.loads(cached) | searched
+            return without_hidden(json.loads(cached), query) | searched
         with store.pipeline() as pipe:
             count, _ = pipe.incr(f"mangos:images:rate:{user_id}").expire(
                 f"mangos:images:rate:{user_id}", 60, nx=True).execute()
@@ -422,7 +437,7 @@ def search_images(
         except ImageSearchError as error:
             raise HTTPException(status_code=error.status, detail=error.message) from None
         store.set(cache_key, json.dumps(result), ex=86400)
-        return result | searched
+        return without_hidden(result, query) | searched
 
 
 def picked_pictures(
