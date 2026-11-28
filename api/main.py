@@ -361,10 +361,11 @@ SOLDIER_WORDS = {"soldier", "soldiers", "army", "armies", "military", "troops", 
                  "batailles", "combattre"}
 
 # Pictures that are fine in general but make no sense for one search, by Pixabay ID.
-# "shot": a wasp (its photographer called it a macro shot).
+# "shot": a wasp, an ocean, an underwater swimmer, a bird ("macro/underwater/bird shot")
+# and an espresso shot: real uses of the word, but confusing for beginners.
 # "kitchen": a lemon pattern and a plain white cup.
 HIDDEN_FOR_SEARCH = {
-    "shot": {5595906},
+    "shot": {5595906, 8341156, 1854203, 10573046, 3759024},
     "kitchen": {6712130, 5063295},
 }
 
@@ -448,7 +449,7 @@ def picked_pictures(
 ) -> dict[str, Any]:
     """Fetch curated pictures stored on a drawable word row."""
     # Bump the version when words.json pictures change, so learners do not see old picks for 24 hours.
-    cache_key = f"mangos:images:picked:v6:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
+    cache_key = f"mangos:images:picked:v7:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
     with get_session_store("load picked pictures") as store:
         cached = store.get(cache_key)
         if cached:
