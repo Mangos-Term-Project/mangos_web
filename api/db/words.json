@@ -1537,26 +1537,24 @@
     "senses": [
       {
         "definition": "Not tall.",
-        "search_phrase": "height chart",
-        "more_searches": [],
+        "search_phrase": "short and tall",
+        "more_searches": [
+          "giraffe and zebras"
+        ],
         "pixabay_image_ids": [
-          2797403,
-          5433471,
-          3421907,
-          1660345,
-          4613193,
           5740589,
-          3068300,
-          4818869
+          4613193,
+          9548542,
+          5272926
         ]
       },
       {
         "definition": "Not long.",
-        "search_phrase": "short sleeve shirt",
+        "search_phrase": "short pencil",
         "more_searches": [],
         "pixabay_image_ids": [
-          181707,
-          6378445
+          2599566,
+          2701402
         ]
       }
     ]
