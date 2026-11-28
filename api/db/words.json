@@ -1536,7 +1536,7 @@
     "part_of_speech": "adjective",
     "senses": [
       {
-        "definition": "Not tall.",
+        "definition": "Not tall or not long.",
         "search_phrase": "height chart",
         "more_searches": [],
         "pixabay_image_ids": [
@@ -1546,16 +1546,6 @@
           1660345,
           4613193,
           5740589,
-          3068300,
-          4818869
-        ]
-      },
-      {
-        "definition": "Not long.",
-        "search_phrase": "short sleeve shirt",
-        "more_searches": [],
-        "pixabay_image_ids": [
-          181707,
           6378445
         ]
       }
