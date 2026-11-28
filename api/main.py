@@ -352,20 +352,22 @@ def get_current_user(request: Request) -> dict[str, Any]:
 # Open Pixabay results for these topics show weapons, explosions, or unrelated
 # things (a "soldier" beetle, Siamese "fighting" fish). They show the checked
 # pictures of a vocabulary word instead.
-WAR_WORDS = {"war", "wars"}
-SOLDIER_WORDS = {"soldier", "soldiers", "army", "armies", "military", "troops", "fight", "fighting", "battle", "battles"}
+# Spanish and French too: a search typed in those languages is checked as typed,
+# because the translation can be wrong ("soldados" came back as "soldier piles").
+WAR_WORDS = {"war", "wars", "guerra", "guerras", "guerre", "guerres"}
+SOLDIER_WORDS = {"soldier", "soldiers", "army", "armies", "military", "troops", "fight", "fighting", "battle", "battles",
+                 "soldado", "soldados", "ejército", "ejércitos", "militar", "militares", "batalla", "batallas",
+                 "pelea", "luchar", "soldat", "soldats", "armée", "armées", "militaire", "militaires", "bataille",
+                 "batailles", "combattre"}
 
 
-def safe_topic(query: str) -> str:
-    """"war" (a vocabulary word with checked pictures) for war searches, else the query unchanged.
+def is_war_search(text: str) -> bool:
+    """Any search that mentions war ("fighting for war"), or is just one war word ("soldiers").
 
-    Any search that mentions war ("fighting for war"), or is just one war word
-    ("soldiers"), is redirected; "fighting fish" and "soldier beetle" search normally.
+    "fighting fish" and "soldier beetle" are not war searches.
     """
-    tokens = query.split()
-    if WAR_WORDS & set(tokens) or (len(tokens) == 1 and tokens[0] in SOLDIER_WORDS):
-        return "war"
-    return query
+    tokens = text.split()
+    return bool(WAR_WORDS & set(tokens)) or (len(tokens) == 1 and tokens[0] in SOLDIER_WORDS)
 
 
 @app.get("/api/images/search")
@@ -373,35 +375,43 @@ def search_images(
     request: Request,
     q: str = Query(min_length=1, max_length=80),
     image_type: str = Query(default="all", pattern="^(all|photo|illustration|vector)$"),
+    typed: str = Query(default="", max_length=80),
+    lang: str = Query(default="en", pattern="^(en|es|fr)$"),
 ):
+    """Picture search. `q` is in English; `typed` is what the learner typed when that was
+    Spanish or French (the website translates it to English for `q`), and `lang` its language."""
     user_id = authenticated_user_id(request)
     query = " ".join(q.split()).casefold()
+    typed = " ".join(typed.split()).casefold()
     if not query:
         raise HTTPException(status_code=400, detail="Enter a word to search.")
     key = os.getenv("PIXABAY_API_KEY", "").strip()
     if not key:
         raise HTTPException(status_code=503, detail="Picture search is not configured yet.")
     # Searches containing rude, adult or frightening words are refused (content_filter.py).
-    if is_blocked(query):
+    if is_blocked(query) or is_blocked(typed, lang):
         raise HTTPException(status_code=400, detail="Please try a different word.")
-    query = safe_topic(query)
+    if is_war_search(query) or is_war_search(typed):
+        query = "war"  # a vocabulary word with checked pictures
+    # What the learner is shown as "Searching in English for:".
+    searched = {"searched": query}
     # Vocabulary definitions, phrases, and curated Pixabay IDs live in PostgreSQL.
     word_rows = get_drawable_word_rows(query)
     if word_rows:
         word_row = word_rows[0]
         senses = word_row["senses"] or []
         if any(sense.get("pixabay_image_ids") for sense in senses):
-            return picked_pictures(query, key, word_row=word_row)
+            return picked_pictures(query, key, word_row=word_row) | searched
         if senses:
             query = senses[0]["search_phrase"]
             if image_type == "all" and word_row["part_of_speech"] != "noun":
                 image_type = "illustration"
-    # v5: a longer blocked-word list (content_filter.py).
-    cache_key = f"mangos:images:v5:{image_type}:{hash_token(query)}"
+    # v6: Spanish and French blocked words (content_filter.py). Bump when the filter changes.
+    cache_key = f"mangos:images:v6:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
-            return json.loads(cached)
+            return json.loads(cached) | searched
         with store.pipeline() as pipe:
             count, _ = pipe.incr(f"mangos:images:rate:{user_id}").expire(
                 f"mangos:images:rate:{user_id}", 60, nx=True).execute()
@@ -412,7 +422,7 @@ def search_images(
         except ImageSearchError as error:
             raise HTTPException(status_code=error.status, detail=error.message) from None
         store.set(cache_key, json.dumps(result), ex=86400)
-        return result
+        return result | searched
 
 
 def picked_pictures(

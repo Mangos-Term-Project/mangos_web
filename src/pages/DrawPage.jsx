@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FaSearch } from "react-icons/fa";
 import { getNextWord, saveFlashCard as saveFlashCardRequest } from '../api/flashcards.js'
-import { translateDefinition, useLanguage } from '../i18n.jsx'
+import { translateDefinition, translateSearchToEnglish, useLanguage } from '../i18n.jsx'
+import { knownEnglish, rememberTranslation } from '../searchTranslation.js'
 import '../styles/DrawPage.css'
 
 function getDrawingCursor(tool, brushSize) {
@@ -24,6 +25,8 @@ function DrawPage({ onSaveFlashCard }) {
 	const [picked, setPicked] = useState(null)
 	const [resultsArePicked, setResultsArePicked] = useState(false)
 	const [searchGroups, setSearchGroups] = useState(null)
+	// The English words a Spanish or French search was turned into, shown to the learner.
+	const [searchedFor, setSearchedFor] = useState('')
 	const searchRequest = useRef(null)
 	const enlargeDialogRef = useRef(null)
 	const setCompletedDialogRef = useRef(null)
@@ -46,14 +49,26 @@ function DrawPage({ onSaveFlashCard }) {
 		if (event.target === event.currentTarget) closeEnlargedImage()
 	}
 
-	function searchPictures(event) {
+	async function searchPictures(event) {
 		event.preventDefault()
-		runSearch(search.trim(), 'all')
+		const typed = search.trim()
+		setSearchedFor('')
+		if (!typed || language === 'en') {
+			runSearch(typed, 'all')
+			return
+		}
+		// "soldados" or "soldats" search for "soldiers": the same pictures and safety checks as English.
+		setIsSearching(true)
+		// Vocabulary words and translated suggestions are looked up; anything else goes to the translator.
+		const english = knownEnglish(typed, language) ?? await translateSearchToEnglish(typed, language)
+		// The typed words go along too: the server checks them in case the translation is wrong.
+		runSearch(english, 'all', typed)
 	}
 
 	// Verbs and adjectives are often clearer as illustrations than as photos.
 	function searchSuggestion(hint) {
 		setSearch(hint.searchPhrase)
+		setSearchedFor('')
 		// A meaning with hand-picked pictures shows those, not an open search.
 		const pickedGroup = pickedGroups?.find((group) => group.part === hint.partOfSpeech && (group.sense ?? 0) === (hint.sense ?? 0))
 		if (pickedGroup) {
@@ -69,7 +84,7 @@ function DrawPage({ onSaveFlashCard }) {
 		runSearch(hint.searchPhrase, hint.partOfSpeech === 'noun' ? 'all' : 'illustration')
 	}
 
-	async function runSearch(query, type) {
+	async function runSearch(query, type, typed = '') {
 		if (!query) return
 		searchRequest.current?.abort()
 		const controller = new AbortController()
@@ -81,7 +96,12 @@ function DrawPage({ onSaveFlashCard }) {
 		setSearchGroups(null)
 		setSearchMessage('')
 		try {
-			const response = await fetch(`/api/images/search?${new URLSearchParams({ q: query, image_type: type })}`, {
+			const params = new URLSearchParams({ q: query, image_type: type })
+			if (typed) {
+				params.set('typed', typed)
+				params.set('lang', language)
+			}
+			const response = await fetch(`/api/images/search?${params}`, {
 				credentials: 'same-origin', signal: controller.signal,
 			})
 			const data = await response.json().catch(() => null)
@@ -90,6 +110,8 @@ function DrawPage({ onSaveFlashCard }) {
 			if (!Array.isArray(data?.images)) throw new Error('Picture search is unavailable. Please try again.')
 			if (!controller.signal.aborted) {
 				setImages(data.images)
+				// For a Spanish or French search, show the English words the server searched.
+				if (typed && typeof data.searched === 'string' && data.searched !== typed.toLowerCase()) setSearchedFor(data.searched)
 				setResultsArePicked(Boolean(data.picked))
 				setSearchGroups(data.picked && Array.isArray(data.groups) && data.groups.length > 1 ? data.groups : null)
 			}
@@ -288,17 +310,24 @@ function DrawPage({ onSaveFlashCard }) {
 		[isLoadingWord, wordError, currentWord],
 	)
 	const showPartOfSpeech = hints.length > 1
-	const [translatedDefinitions, setTranslatedDefinitions] = useState({})
+	// Definitions and suggested searches shown in the learner's language. The word itself
+	// stays in English, and "Search for this" still searches the English phrase.
+	const [translatedHints, setTranslatedHints] = useState({})
 
 	useEffect(() => {
 		let cancelled = false
-		const definitions = [...new Set(hints.flatMap((hint) => hint.senses.map((sense) => sense.definition)))]
-		Promise.all(definitions.map(async (definition) => [definition, await translateDefinition(definition, language)]))
+		const texts = [...new Set(hints.flatMap((hint) => hint.senses.flatMap((sense) => [
+			sense.definition, sense.searchPhrase, ...(sense.moreSearches ?? []),
+		])))]
+		Promise.all(texts.map(async (text) => [text, await translateDefinition(text, language)]))
 			.then((entries) => {
-				if (!cancelled) setTranslatedDefinitions(Object.fromEntries(entries))
+				// Typing a suggestion exactly as shown (in Spanish or French) searches the English phrase.
+				for (const [english, translated] of entries) rememberTranslation(language, translated, english)
+				if (!cancelled) setTranslatedHints(Object.fromEntries(entries))
 			})
 		return () => { cancelled = true }
 	}, [currentWord, hints, language])
+	const translateHint = (text) => translatedHints[text] ?? text
 
 	const pickedGroups = picked && picked.word === currentWord?.word ? picked.groups : null
 	// Search results show as one group; hand-picked pictures show one group per part of speech.
@@ -350,11 +379,11 @@ function DrawPage({ onSaveFlashCard }) {
 									{hint.senses.map((sense, index) => (
 										<div className="word-hint-sense" key={sense.searchPhrase}>
 											<p>
-												<strong>{hint.senses.length > 1 ? `${t('Meaning')} ${index + 1}:` : `${t('Meaning')}:`}</strong> {translatedDefinitions[sense.definition] ?? sense.definition}
+												<strong>{hint.senses.length > 1 ? `${t('Meaning')} ${index + 1}:` : `${t('Meaning')}:`}</strong> {translateHint(sense.definition)}
 											</p>
 											<p>
 												{t(sense.moreSearches?.length ? 'Suggested picture searches:' : 'Suggested picture search:')}{' '}
-												<strong>{[sense.searchPhrase, ...(sense.moreSearches ?? [])].join(' · ')}</strong>
+												<strong>{[sense.searchPhrase, ...(sense.moreSearches ?? [])].map(translateHint).join(' · ')}</strong>
 											</p>
 											<button
 												className="use-hint-button"
@@ -498,6 +527,11 @@ function DrawPage({ onSaveFlashCard }) {
 							{isSearching ? t('Searching…') : t('Search')}
 						</button>
 					</form>
+					{searchedFor && (
+						<p className="picture-search-status">
+							{t('Searching in English for:')} <strong lang="en">{searchedFor}</strong>
+						</p>
+					)}
 					<p className="picture-search-status" role="status">
 						{isSearching ? t('Looking for reference pictures…') : t(searchMessage) ||
 							(images?.length === 0 ? t('No pictures found. Try a related word, such as clock for time.') : '')}

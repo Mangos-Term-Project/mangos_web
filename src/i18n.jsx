@@ -57,6 +57,7 @@ const translations = {
     'Searching…': 'Buscando…', Search: 'Buscar', 'Looking for reference pictures…': 'Buscando imágenes de referencia…',
     'No pictures found. Try a related word, such as clock for time.': 'No se encontraron imágenes. Prueba con una palabra relacionada.',
     'Pictures picked for this word': 'Imágenes seleccionadas para esta palabra',
+    'Searching in English for:': 'Buscando en inglés:',
     'Pictures from Pixabay. Tap a picture to see it larger.': 'Imágenes de Pixabay. Toca una imagen para verla más grande.',
     'Reference picture': 'Imagen de referencia', Close: 'Cerrar', 'Pictures from Pixabay.': 'Imágenes de Pixabay.',
     'As a noun:': 'Como sustantivo:', 'As an adjective:': 'Como adjetivo:', 'As a verb:': 'Como verbo:',
@@ -129,6 +130,7 @@ const translations = {
     'Searching…': 'Recherche…', Search: 'Rechercher', 'Looking for reference pictures…': 'Recherche d’images de référence…',
     'No pictures found. Try a related word, such as clock for time.': 'Aucune image trouvée. Essayez un mot associé.',
     'Pictures picked for this word': 'Images sélectionnées pour ce mot',
+    'Searching in English for:': 'Recherche en anglais :',
     'Pictures from Pixabay. Tap a picture to see it larger.': 'Images de Pixabay. Touchez une image pour l’agrandir.',
     'Reference picture': 'Image de référence', Close: 'Fermer', 'Pictures from Pixabay.': 'Images de Pixabay.',
     'As a noun:': 'Comme nom :', 'As an adjective:': 'Comme adjectif :', 'As a verb:': 'Comme verbe :',
@@ -195,13 +197,24 @@ export function useLanguage() {
 
 const definitionCache = new Map()
 
-export async function translateDefinition(text, language) {
-  if (!text || language === 'en') return text
-  const key = `${language}:${text}`
+export function translateDefinition(text, language) {
+  return translateText(text, 'en', language)
+}
+
+// A picture search typed in Spanish or French, in English: picture tags, hand-picked
+// pictures and the safety filter all work in English. Falls back to the typed text.
+export async function translateSearchToEnglish(text, language) {
+  const translated = await translateText(text, language, 'en')
+  return translated.replace(/[.!?¡¿"“”]/g, '').trim().toLowerCase() || text
+}
+
+async function translateText(text, from, to) {
+  if (!text || from === to) return text
+  const key = `${from}>${to}:${text}`
   if (definitionCache.has(key)) return definitionCache.get(key)
 
   try {
-    const params = new URLSearchParams({ q: text, langpair: `en|${language}` })
+    const params = new URLSearchParams({ q: text, langpair: `${from}|${to}` })
     const response = await fetch(`https://api.mymemory.translated.net/get?${params}`)
     if (!response.ok) return text
     const data = await response.json()
