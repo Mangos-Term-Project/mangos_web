@@ -235,11 +235,14 @@
         "search_phrase": "everyday objects",
         "more_searches": [
           "pigeons in the city",
-          "dandelion field"
+          "dandelion field",
+          "yellow taxis"
         ],
         "pixabay_image_ids": [
           3346417,
+          3517971,
           3382663,
+          2253292,
           916387,
           893250
         ]
