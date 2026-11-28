@@ -8,8 +8,9 @@ Needs Node and Python 3.10 or newer. First, once:
 2. From this directory, create and activate a virtual environment: `python3 -m venv .venv`, then `source .venv/bin/activate` (on Windows, use `.venv\Scripts\activate`).
 3. Install the project and its dependencies with `pip install -e .`. Rerun this after dependencies change in `pyproject.toml`.
 
-Then choose where the app keeps its data. Both use the repository-root `.env`
-file, with `PIXABAY_API_KEY=...` for picture search (ask the team for the key).
+Then copy `.env.example` (repository root) to `.env` and fill it in: the
+Pixabay key for picture search (ask the team), and one of the two options below.
+`.env` holds passwords and is never committed.
 
 ### Option A: quick start, the shared live database (no Docker)
 
