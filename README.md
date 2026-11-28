@@ -4,7 +4,18 @@ The repository root contains the React/Vite frontend. The FastAPI service is in 
 
 ## Local development
 
-- Frontend: from the repository root, run `npm install` and `npm run dev`.
+**Run everything with one command** (needs Node and Python; Docker Desktop for the default local database):
+
+```
+npm install
+npm run local
+```
+
+Then open http://localhost:5173. The first run creates `.env` from `.env.example`; add the Pixabay key from the team for picture search. Details and the no-Docker option: [api/README.md](api/README.md#run-locally).
+
+More detail:
+
+- Frontend only: `npm run dev`.
 - API: follow [api/README.md](api/README.md). The local frontend uses `VITE_API_BASE_URL` from the root `.env` for the Vite `/api` proxy.
 - Database, two ways (details in [api/README.md](api/README.md#run-locally)):
   - **Quick start, no Docker:** put the team's shared Supabase and Upstash links in `.env`. This is the live data, so be careful.

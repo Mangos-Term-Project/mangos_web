@@ -2,6 +2,20 @@
 
 ## Run locally
 
+**The easy way:** from the repository root, run
+
+```
+npm install
+npm run local
+```
+
+and open http://localhost:5173. The first time, it creates `.env` (your own
+local copy of the data, which needs Docker Desktop running) and sets up Python.
+Put the Pixabay key from the team in `.env` for picture search. To use the
+shared live database instead of Docker, see Option A in `.env`. Ctrl+C stops it.
+
+The steps below are what `npm run local` does, if you prefer to run them yourself.
+
 Needs Node and Python 3.10 or newer. First, once:
 
 1. From the repository root, run `npm install`.
