@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import '../styles/MemberPage.css'
 import { useLanguage } from '../i18n.jsx'
@@ -6,6 +6,8 @@ import { useLanguage } from '../i18n.jsx'
 function MemberPage({ flashCardSets, flashCardError }) {
   const { t } = useLanguage()
   const navigate = useNavigate()
+  // Set by the Draw page after a card's drawing was changed.
+  const editedCardName = useLocation().state?.editedCardName
   const [selectedSet, setSelectedSet] = useState(null)
   const [isQuizPickerOpen, setIsQuizPickerOpen] = useState(false)
   const [currentCardIndex, setCurrentCardIndex] = useState(0)
@@ -96,6 +98,9 @@ function MemberPage({ flashCardSets, flashCardError }) {
               <p className="landing-kicker">{t('Keep growing')}</p>
               <h2 id="flashcard-review-title">{t('Review your flash cards')}</h2>
             </div>
+            {editedCardName && (
+              <p className="flashcard-edit-saved" role="status">✓ {t('Your new drawing was saved for')} “{editedCardName}”.</p>
+            )}
             {flashCardError && <p className="flashcard-load-error" role="alert">{flashCardError}</p>}
             {flashCardSets.length === 0 ? (
               <p className="flashcard-empty">
@@ -165,6 +170,14 @@ function MemberPage({ flashCardSets, flashCardError }) {
                       <span className="flashcard-review-hint">
                         {isRevealed ? t('Tap to see the word') : t('Tap to reveal the drawing')}
                       </span>
+                    </button>
+
+                    <button
+                      className="flashcard-edit-button"
+                      onClick={() => navigate(`/draw/edit/${encodeURIComponent(currentCard.id)}`)}
+                      type="button"
+                    >
+                      ✎ {t('Edit drawing')}
                     </button>
 
                     <div className="flashcard-modal-navigation">

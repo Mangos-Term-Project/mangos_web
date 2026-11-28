@@ -145,6 +145,13 @@ function AppContent() {
     setFlashCardError('')
   }
 
+  // An edited card keeps its place; only its drawing changes (home review and quiz too).
+  function handleUpdateFlashCard(updatedCard) {
+    const withNewDrawing = (card) => card.id === updatedCard.id ? { ...card, drawing: updatedCard.drawing } : card
+    setFlashCards((currentCards) => currentCards.map(withNewDrawing))
+    setFlashCardSets((currentSets) => currentSets.map((set) => ({ ...set, flashCards: set.flashCards.map(withNewDrawing) })))
+  }
+
   async function handleSignOut() {
     try {
       await logout()
@@ -196,6 +203,14 @@ function AppContent() {
         <Route path="/house" element={requireLogin(<HousePage accountName={user?.name} items={purchasedItems} />)} />
         <Route path="/draw" element={requireLogin(
           <DrawPage onSaveFlashCard={handleSaveFlashCard} />,
+        )} />
+        <Route path="/draw/edit/:cardId" element={requireLogin(
+          <DrawPage
+            flashCards={flashCards}
+            key="edit"
+            onSaveFlashCard={handleSaveFlashCard}
+            onUpdateFlashCard={handleUpdateFlashCard}
+          />,
         )} />
         <Route path="/quiz/:setId?" element={requireLogin(
           (flashCardSets ?? []).some((set) => set.status === 'in_review')
