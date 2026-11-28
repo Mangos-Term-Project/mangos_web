@@ -3097,6 +3097,21 @@
           1117628,
           4566274
         ]
+      },
+      {
+        "definition": "The color between red and yellow.",
+        "search_phrase": "orange color",
+        "more_searches": [
+          "pumpkin",
+          "goldfish",
+          "autumn leaves"
+        ],
+        "pixabay_image_ids": [
+          3735640,
+          365087,
+          3851313,
+          4990912
+        ]
       }
     ]
   },
