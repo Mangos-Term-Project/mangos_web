@@ -2,29 +2,59 @@
 
 ## Run locally
 
-You do not need the Supabase password to work on Mangos. A local database on
-your computer has the same tables and every word, and nothing you do there
-reaches real users. Needs Docker Desktop (running), Node, and Python 3.10 or newer.
+Needs Node and Python 3.10 or newer. First, once:
 
-1. From this directory, create and activate a virtual environment: `python3 -m venv .venv`, then `source .venv/bin/activate` (on Windows, use `.venv\Scripts\activate`).
-2. Install the project and its dependencies with `pip install -e .`. Rerun this after dependencies change in `pyproject.toml`.
-3. In the repository-root `.env` file, point the app at the local services
-   (`PIXABAY_API_KEY` is needed for picture search; ask the team for it):
+1. From the repository root, run `npm install`.
+2. From this directory, create and activate a virtual environment: `python3 -m venv .venv`, then `source .venv/bin/activate` (on Windows, use `.venv\Scripts\activate`).
+3. Install the project and its dependencies with `pip install -e .`. Rerun this after dependencies change in `pyproject.toml`.
+
+Then choose where the app keeps its data. Both use the repository-root `.env`
+file, with `PIXABAY_API_KEY=...` for picture search (ask the team for the key).
+
+### Option A: quick start, the shared live database (no Docker)
+
+Ask the team for the Supabase `DATABASE_URL` and Upstash `REDIS_URL` and put them in `.env`:
+```
+DATABASE_URL=postgresql://...supabase.com:5432/postgres
+REDIS_URL=rediss://...upstash.io:6379
+PIXABAY_API_KEY=...
+```
+Nothing else to install. Your live account works, and the words are already there.
+
+**Careful: this is the real data of the live site.** Accounts, flash cards and
+coins you create are seen by everyone, so use one clearly named test account
+and delete what you make. Never run `sync_words.py --apply --shared` or change
+tables here unless that is the task. Never commit `.env`.
+
+### Option B: your own local copy (Docker)
+
+A database on your computer with the same tables and every word. Nothing you do
+reaches real users, and you do not need the Supabase password. Needs Docker
+Desktop, running.
+
+1. Put the local services in `.env`:
    ```
    DATABASE_URL=postgresql://mangos:mangos_local_only@127.0.0.1:15432/mangos
    REDIS_URL=redis://127.0.0.1:16379/0
    PIXABAY_API_KEY=...
    ```
-4. From the repository root, start PostgreSQL and Redis and build the database (tables and words):
+2. From the repository root, start PostgreSQL and Redis and build the database (tables and words):
    ```
    docker compose -f docker-compose.local.yml up -d
    python api/db/setup_local.py
    ```
    Run `setup_local.py` again after pulling word changes; it only adds what is new.
-5. Start the API with `python main.py` (from this directory), and the website with `npm run dev` from the repository root.
-   Local accounts are separate from the live site, so create a new one.
+3. Local accounts are separate from the live site, so create a new one.
 
 `docker compose -f docker-compose.local.yml down -v` deletes the local data.
+
+You can switch between A and B at any time by changing those two lines in `.env`.
+
+### Start the app (both options)
+
+1. Start the API with `python main.py` (from this directory).
+2. In a second terminal, start the website with `npm run dev` (from the repository root).
+3. Open http://localhost:5173 (use `localhost`, not `127.0.0.1`).
 
 ## Drawable vocabulary
 The Draw page reads its prompt, part of speech, definitions, suggested search
