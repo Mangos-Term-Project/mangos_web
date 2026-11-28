@@ -150,6 +150,9 @@ def _words(text):
 # Rude only in French, normal words elsewhere: "con" is "with" in Spanish and
 # "bite" is English. Blocked only in searches typed in French mode.
 FRENCH_ONLY_WORDS = {"con", "cons", "bite", "bites"}
+# The opposite: a slur in English, but "en retard" means "late" in French.
+# Blocked everywhere (picture tags too, which are English) except searches typed in French mode.
+NOT_IN_FRENCH_WORDS = {"retard", "retards"}
 
 
 def _one_typo_apart(a, b):
@@ -177,4 +180,5 @@ def is_blocked(text, language="en"):
     """
     words = _words(text or "")
     return (bool(words & BLOCKED_WORDS) or (language == "fr" and bool(words & FRENCH_ONLY_WORDS))
+            or (language != "fr" and bool(words & NOT_IN_FRENCH_WORDS))
             or _misspelled_blocked_word(words))

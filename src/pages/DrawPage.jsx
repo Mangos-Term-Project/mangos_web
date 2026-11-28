@@ -44,6 +44,21 @@ function DrawPage({ onSaveFlashCard }) {
 		setEnlargedImage(null)
 	}
 
+	// The enlarged picture's caption (Pixabay's English tags), in the learner's language.
+	const [translatedCaption, setTranslatedCaption] = useState(null)
+	useEffect(() => {
+		const description = enlargedImage?.description
+		if (!description || language === 'en') return undefined
+		let cancelled = false
+		translateDefinition(description, language).then((text) => {
+			if (!cancelled) setTranslatedCaption({ description, language, text })
+		})
+		return () => { cancelled = true }
+	}, [enlargedImage, language])
+	const enlargedCaption = translatedCaption?.description === enlargedImage?.description && translatedCaption?.language === language
+		? translatedCaption.text
+		: enlargedImage?.description
+
 	function closeOnBackdropClick(event) {
 		// Clicks on the dialog's own box (outside its content) land on the backdrop.
 		if (event.target === event.currentTarget) closeEnlargedImage()
@@ -546,7 +561,7 @@ function DrawPage({ onSaveFlashCard }) {
 								{group.images.map((image) => (
 									<figure className="reference-picture" key={image.id}>
 										<button
-											aria-label={`Enlarge picture: ${image.description}`}
+											aria-label={`${t('Enlarge picture:')} ${image.description}`}
 											className="reference-thumb-button"
 											onClick={() => setEnlargedImage(image)}
 											type="button"
@@ -575,8 +590,8 @@ function DrawPage({ onSaveFlashCard }) {
 										{t('Close')}
 									</button>
 								</div>
-								<img src={enlargedImage.thumbnail} alt={enlargedImage.description} />
-								<p className="enlarged-picture-description">{enlargedImage.description}</p>
+								<img src={enlargedImage.thumbnail} alt={enlargedCaption} />
+								<p className="enlarged-picture-description">{enlargedCaption}</p>
 								<p className="enlarged-picture-credit">{t('Pictures from Pixabay.')}</p>
 							</div>
 						)}
