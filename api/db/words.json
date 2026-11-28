@@ -2030,9 +2030,9 @@
         "more_searches": [],
         "pixabay_image_ids": [
           8996380,
-          10428798,
           8142339,
-          8016675
+          8016675,
+          6714717
         ]
       }
     ]
@@ -2102,9 +2102,9 @@
         "more_searches": [],
         "pixabay_image_ids": [
           1336497,
-          8864617,
-          779386,
-          7775827
+          1840011,
+          815303,
+          4075443
         ]
       }
     ]
@@ -4734,23 +4734,27 @@
       {
         "definition": "To be alive.",
         "search_phrase": "baby chicks hatching",
-        "more_searches": [],
+        "more_searches": [
+          "seedling sprouting"
+        ],
         "pixabay_image_ids": [
-          8029570,
-          10169395,
-          1300136,
-          10094032
+          8327632,
+          7780328,
+          8338691,
+          5241253
         ]
       },
       {
         "definition": "To have your home somewhere.",
-        "search_phrase": "family home",
-        "more_searches": [],
+        "search_phrase": "house",
+        "more_searches": [
+          "cartoon house"
+        ],
         "pixabay_image_ids": [
-          8702291,
+          9720411,
+          8029570,
           2955582,
-          2606818,
-          9720411
+          2606818
         ]
       }
     ]
