@@ -231,16 +231,17 @@
     "part_of_speech": "adjective",
     "senses": [
       {
-        "definition": "Found often or shared by many people.",
-        "search_phrase": "pigeons in the city",
+        "definition": "Found often; many people have it or see it.",
+        "search_phrase": "everyday objects",
         "more_searches": [
+          "pigeons in the city",
           "dandelion field"
         ],
         "pixabay_image_ids": [
           3346417,
-          3517971,
           3382663,
-          2253292
+          916387,
+          893250
         ]
       }
     ]
