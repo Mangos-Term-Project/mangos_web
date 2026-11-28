@@ -375,9 +375,14 @@ HIDDEN_FOR_SEARCH = {
     "kitchen": {6712130, 5063295},
 }
 
+# Pictures never shown in any search, by Pixabay ID: rude words written in the
+# picture itself, which the tag filter cannot see.
+# 6759667: a street sign with a swear word on it (tagged only "road sign, sign...").
+HIDDEN_EVERYWHERE = {6759667}
+
 
 def without_hidden(result: dict[str, Any], query: str) -> dict[str, Any]:
-    hidden = HIDDEN_FOR_SEARCH.get(query, set())
+    hidden = HIDDEN_EVERYWHERE | HIDDEN_FOR_SEARCH.get(query, set())
     if not hidden:
         return result
     return result | {"images": [image for image in result.get("images", []) if image.get("id") not in hidden]}
