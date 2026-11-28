@@ -226,6 +226,10 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 
 	async function saveChanges() {
 		if (!editingCard || isSaving) return
+		if (canvasIsBlank()) {
+			setSaveMessage('Draw something before saving.')
+			return
+		}
 		setIsSaving(true)
 		setSaveMessage('')
 		try {
@@ -274,6 +278,7 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 		const selectedBrush = brushOptions.find((brush) => brush.id === activeTool)
 
 		saveUndoState()
+		setSaveMessage((message) => message === 'Draw something before saving.' ? '' : message)
 		drawingRef.current = true
 		canvas.setPointerCapture(event.pointerId)
 		context.beginPath()
@@ -329,8 +334,23 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 		setCanUndo(false)
 	}
 
+	// True when nothing is drawn: never drawn on, cleared, erased away or undone to empty.
+	function canvasIsBlank() {
+		const canvas = canvasRef.current
+		if (!canvas) return true
+		const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
+		for (let alpha = 3; alpha < pixels.length; alpha += 4) {
+			if (pixels[alpha] !== 0) return false
+		}
+		return true
+	}
+
 	async function saveFlashCard() {
 		if (!currentWord || isSaving) {
+			return
+		}
+		if (canvasIsBlank()) {
+			setSaveMessage('Draw something before saving.')
 			return
 		}
 
