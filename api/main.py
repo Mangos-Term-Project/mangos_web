@@ -24,9 +24,11 @@ from redis import Redis
 
 try:
     from .content_filter import is_blocked
+    from .drawings import is_blank_png
     from .image_search import ImageSearchError, fetch_image_by_id, fetch_images
 except ImportError:
     from content_filter import is_blocked
+    from drawings import is_blank_png
     from image_search import ImageSearchError, fetch_image_by_id, fetch_images
 
 API_DIR = Path(__file__).resolve().parent
@@ -619,6 +621,8 @@ def create_flashcard(body: FlashCardRequest, request: Request) -> dict[str, Any]
     word_id = str(body.word_id)
     if not body.drawing.startswith("data:image/png;base64,"):
         raise HTTPException(status_code=400, detail="The drawing must be a PNG image.")
+    if is_blank_png(body.drawing):
+        raise HTTPException(status_code=400, detail="Draw something before saving.")
 
     with get_connection("create flash card") as connection, connection.cursor() as cursor:
         cursor.execute("SELECT user_id FROM users WHERE user_id = %s FOR UPDATE", (user_id,))
@@ -684,6 +688,8 @@ def update_flashcard_drawing(flashcard_id: UUID, body: FlashCardDrawingRequest, 
     user_id = authenticated_user_id(request)
     if not body.drawing.startswith("data:image/png;base64,"):
         raise HTTPException(status_code=400, detail="The drawing must be a PNG image.")
+    if is_blank_png(body.drawing):
+        raise HTTPException(status_code=400, detail="Draw something before saving.")
 
     with get_connection("update flash card") as connection, connection.cursor() as cursor:
         cursor.execute(
