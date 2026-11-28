@@ -97,6 +97,10 @@ class FlashCardRequest(BaseModel):
     set_id: UUID | None = None
 
 
+class FlashCardDrawingRequest(BaseModel):
+    drawing: str = Field(max_length=2_000_000)
+
+
 class QuizAnswerRequest(BaseModel):
     set_id: UUID
     flashcard_id: UUID
@@ -669,6 +673,43 @@ def create_flashcard(body: FlashCardRequest, request: Request) -> dict[str, Any]
         "setStatus": set_row["status"],
         "setCardNumber": card_count,
         "setCompleted": set_row["status"] == "in_review",
+    }
+
+
+@app.put("/api/flashcards/{flashcard_id}")
+def update_flashcard_drawing(flashcard_id: UUID, body: FlashCardDrawingRequest, request: Request) -> dict[str, Any]:
+    """Replace the drawing on one of the learner's own flash cards. The word, set,
+    coins and review progress stay as they are."""
+    user_id = authenticated_user_id(request)
+    if not body.drawing.startswith("data:image/png;base64,"):
+        raise HTTPException(status_code=400, detail="The drawing must be a PNG image.")
+
+    with get_connection("update flash card") as connection, connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT f.flashcard_id, f.set_id, w.word FROM flashcard f "
+            "JOIN word w ON w.word_id = f.word_id "
+            "WHERE f.flashcard_id = %s AND f.user_id = %s",
+            (str(flashcard_id), user_id),
+        )
+        card = cursor.fetchone()
+        if card is None:
+            # Also when the card belongs to someone else: never reveal that it exists.
+            raise HTTPException(status_code=404, detail="That flash card could not be found.")
+        cursor.execute(
+            "UPDATE user_flashcard_progress SET drawing_url = %s WHERE user_id = %s AND flashcard_id = %s",
+            (body.drawing, user_id, str(flashcard_id)),
+        )
+        if cursor.rowcount == 0:
+            cursor.execute(
+                "INSERT INTO user_flashcard_progress (user_id, flashcard_id, drawing_url) VALUES (%s, %s, %s)",
+                (user_id, str(flashcard_id), body.drawing),
+            )
+
+    return {
+        "id": str(card["flashcard_id"]),
+        "name": card["word"],
+        "drawing": body.drawing,
+        "setId": str(card["set_id"]),
     }
 
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FaSearch } from "react-icons/fa";
-import { getNextWord, saveFlashCard as saveFlashCardRequest } from '../api/flashcards.js'
+import { useNavigate, useParams } from 'react-router-dom'
+import { getNextWord, saveFlashCard as saveFlashCardRequest, updateFlashCardDrawing } from '../api/flashcards.js'
 import { translateDefinition, translateSearchToEnglish, useLanguage } from '../i18n.jsx'
 import { knownEnglish, rememberTranslation } from '../searchTranslation.js'
 import '../styles/DrawPage.css'
@@ -14,8 +15,13 @@ function getDrawingCursor(tool, brushSize) {
 	return 'crosshair'
 }
 
-function DrawPage({ onSaveFlashCard }) {
+function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 	const { language, t } = useLanguage()
+	const navigate = useNavigate()
+	// /draw/edit/:cardId edits a saved card's drawing; /draw makes new cards.
+	const { cardId } = useParams()
+	const isEditing = Boolean(cardId)
+	const editingCard = isEditing ? flashCards.find((card) => card.id === cardId) ?? null : null
 	const [search, setSearch] = useState('')
 	const [images, setImages] = useState(null)
 	const [searchMessage, setSearchMessage] = useState('')
@@ -139,7 +145,8 @@ function DrawPage({ onSaveFlashCard }) {
 	const [saveMessage, setSaveMessage] = useState('')
 	const [wordError, setWordError] = useState('')
 	const [currentWord, setCurrentWord] = useState(null)
-	const [isLoadingWord, setIsLoadingWord] = useState(true)
+	// Editing a saved card: its word is already known, so nothing loads.
+	const [isLoadingWord, setIsLoadingWord] = useState(!isEditing)
 	const [isSaving, setIsSaving] = useState(false)
 	const [wordRefresh, setWordRefresh] = useState(0)
 	const [completedSetName, setCompletedSetName] = useState('')
@@ -176,6 +183,8 @@ function DrawPage({ onSaveFlashCard }) {
 	}
 
 	useEffect(() => {
+		// Editing a saved card: its word is already known, so no new word is fetched.
+		if (isEditing) return undefined
 		let cancelled = false
 
 		getNextWord()
@@ -197,7 +206,37 @@ function DrawPage({ onSaveFlashCard }) {
 		return () => {
 			cancelled = true
 		}
-	}, [wordRefresh])
+	}, [wordRefresh, isEditing])
+
+	// Put the saved drawing on the canvas once, so the learner can change it.
+	const loadedCardRef = useRef(null)
+	useEffect(() => {
+		const canvas = canvasRef.current
+		if (!editingCard || !canvas || loadedCardRef.current === editingCard.id) return
+		loadedCardRef.current = editingCard.id
+		if (!editingCard.drawing) return
+		const image = new Image()
+		image.onload = () => {
+			const context = canvas.getContext('2d')
+			context.clearRect(0, 0, canvas.width, canvas.height)
+			context.drawImage(image, 0, 0, canvas.width, canvas.height)
+		}
+		image.src = editingCard.drawing
+	}, [editingCard])
+
+	async function saveChanges() {
+		if (!editingCard || isSaving) return
+		setIsSaving(true)
+		setSaveMessage('')
+		try {
+			const updatedCard = await updateFlashCardDrawing({ id: editingCard.id, drawing: canvasRef.current.toDataURL() })
+			onUpdateFlashCard?.(updatedCard)
+			navigate('/home', { state: { editedCardName: updatedCard.name } })
+		} catch (error) {
+			setSaveMessage(error.message)
+			setIsSaving(false)
+		}
+	}
 
 	useEffect(() => {
 		const dialog = setCompletedDialogRef.current
@@ -369,7 +408,7 @@ function DrawPage({ onSaveFlashCard }) {
 			<section aria-label="Draw and explore images" className="draw-workspace">
 				<div className="drawing-column">
 					<div className="drawing-column-heading">
-						<label className="draw-word-label">{t('Draw this word')}</label>
+						<label className="draw-word-label">{isEditing ? t('Change your drawing for') : t('Draw this word')}</label>
 						{currentWord?.set_name && (
 							<p className="draw-set-progress">
 								{currentWord.set_name} · {t('Card')} {currentWord.set_card_number} {t('of')} {currentWord.set_card_limit}
@@ -378,11 +417,13 @@ function DrawPage({ onSaveFlashCard }) {
 					</div>
 					
 					<label className="draw-word">
-						{isLoadingWord
-							? t('Loading a word...')
-							: wordError
-								? t('Word unavailable')
-								: currentWord?.word ?? t('All words completed')}
+						{isEditing
+							? editingCard?.name ?? t('This flash card could not be found.')
+							: isLoadingWord
+								? t('Loading a word...')
+								: wordError
+									? t('Word unavailable')
+									: currentWord?.word ?? t('All words completed')}
 					</label>
 					{hints.length > 0 && (
 						<div className="word-hint">
@@ -423,14 +464,30 @@ function DrawPage({ onSaveFlashCard }) {
 							<button className="clear-drawing-button" onClick={clearDrawing} type="button">
 								{t('Clear')}
 							</button>
-							<button
-								className="save-flashcard-button"
-								disabled={!currentWord || isLoadingWord || isSaving}
-								onClick={saveFlashCard}
-								type="button"
-							>
-								{isSaving ? t('Saving...') : t('Save flash card')}
-							</button>
+							{isEditing ? (
+								<>
+									<button className="clear-drawing-button" onClick={() => navigate('/home')} type="button">
+										{t('Cancel')}
+									</button>
+									<button
+										className="save-flashcard-button"
+										disabled={!editingCard || isSaving}
+										onClick={saveChanges}
+										type="button"
+									>
+										{isSaving ? t('Saving...') : t('Save changes')}
+									</button>
+								</>
+							) : (
+								<button
+									className="save-flashcard-button"
+									disabled={!currentWord || isLoadingWord || isSaving}
+									onClick={saveFlashCard}
+									type="button"
+								>
+									{isSaving ? t('Saving...') : t('Save flash card')}
+								</button>
+							)}
 						</div>
 					</div>
 					<div aria-label="Drawing tools" className="drawing-controls">
