@@ -1192,13 +1192,16 @@
     "senses": [
       {
         "definition": "Pleasant or kind.",
-        "search_phrase": "sunny garden",
-        "more_searches": [],
+        "search_phrase": "kids sharing",
+        "more_searches": [
+          "sunny garden"
+        ],
         "pixabay_image_ids": [
-          2159970,
-          9233053,
-          3362888,
-          8920814
+          145067,
+          1296625,
+          2173097,
+          7448936,
+          2159970
         ]
       }
     ]
