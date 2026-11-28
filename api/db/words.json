@@ -1880,7 +1880,9 @@
       {
         "definition": "A round fruit that can have red, green, or yellow skin.",
         "search_phrase": "apple fruit",
-        "more_searches": [],
+        "more_searches": [
+          "apple tree"
+        ],
         "pixabay_image_ids": [
           154492,
           2788599,
@@ -1954,8 +1956,10 @@
     "senses": [
       {
         "definition": "A vehicle with two wheels that a person pedals.",
-        "search_phrase": "bicycle with basket",
-        "more_searches": [],
+        "search_phrase": "bicycle",
+        "more_searches": [
+          "riding a bike"
+        ],
         "pixabay_image_ids": [
           8105731,
           1834265,
@@ -2027,7 +2031,9 @@
       {
         "definition": "A large vehicle that carries many passengers.",
         "search_phrase": "yellow school bus",
-        "more_searches": [],
+        "more_searches": [
+          "red double-decker bus"
+        ],
         "pixabay_image_ids": [
           8996380,
           8142339,
@@ -2098,8 +2104,10 @@
     "senses": [
       {
         "definition": "A piece of furniture made for one person to sit on.",
-        "search_phrase": "wooden chair",
-        "more_searches": [],
+        "search_phrase": "chair",
+        "more_searches": [
+          "armchair"
+        ],
         "pixabay_image_ids": [
           1336497,
           1840011,
@@ -2224,8 +2232,10 @@
     "senses": [
       {
         "definition": "A common animal that people keep as a pet.",
-        "search_phrase": "small dog sitting",
-        "more_searches": [],
+        "search_phrase": "dog",
+        "more_searches": [
+          "puppy"
+        ],
         "pixabay_image_ids": [
           8165447,
           6389277,
@@ -2368,8 +2378,11 @@
     "senses": [
       {
         "definition": "The colorful part of a plant that can grow into fruit or seeds.",
-        "search_phrase": "simple flower",
-        "more_searches": [],
+        "search_phrase": "flower",
+        "more_searches": [
+          "rose",
+          "daisy"
+        ],
         "pixabay_image_ids": [
           7746724,
           10382823,
@@ -2531,7 +2544,9 @@
       {
         "definition": "A covering worn on the head.",
         "search_phrase": "hat",
-        "more_searches": [],
+        "more_searches": [
+          "straw hat"
+        ],
         "pixabay_image_ids": [
           159463,
           7278216,
@@ -3073,7 +3088,9 @@
       {
         "definition": "A round citrus fruit with a thick orange-colored skin.",
         "search_phrase": "orange fruit",
-        "more_searches": [],
+        "more_searches": [
+          "orange tree"
+        ],
         "pixabay_image_ids": [
           4547207,
           1995079,
@@ -3464,8 +3481,11 @@
     "senses": [
       {
         "definition": "A covering worn on the foot.",
-        "search_phrase": "sneaker shoe",
-        "more_searches": [],
+        "search_phrase": "shoes",
+        "more_searches": [
+          "sneakers",
+          "leather shoes"
+        ],
         "pixabay_image_ids": [
           8595773,
           584850,
