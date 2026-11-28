@@ -1536,25 +1536,17 @@
     "part_of_speech": "adjective",
     "senses": [
       {
-        "definition": "Not tall.",
-        "search_phrase": "short and tall",
-        "more_searches": [
-          "giraffe and zebras"
-        ],
-        "pixabay_image_ids": [
-          5740589,
-          4613193,
-          9548542,
-          5272926
-        ]
-      },
-      {
-        "definition": "Not long.",
-        "search_phrase": "short pencil",
+        "definition": "Not tall or not long.",
+        "search_phrase": "height chart",
         "more_searches": [],
         "pixabay_image_ids": [
-          2599566,
-          2701402
+          2797403,
+          5433471,
+          3421907,
+          1660345,
+          4613193,
+          5740589,
+          6378445
         ]
       }
     ]
