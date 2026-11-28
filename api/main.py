@@ -46,17 +46,29 @@ NAME_MAX_LENGTH = 256
 PASSWORD_MIN_LENGTH = 8
 PASSWORD_MAX_BYTES = 72  # bcrypt only accepts up to 72 bytes
 LOGIN_FAILED = "Incorrect username or password."
-QUIZ_COIN_REWARD = 1
+QUIZ_COIN_REWARD = 5
 STORE_CATALOG = {
-    1: ("Item 1", 25),
-    2: ("Item 2", 40),
-    3: ("Item 3", 55),
-    4: ("Item 4", 70),
-    5: ("Item 5", 85),
-    6: ("Item 6", 100),
-    7: ("Item 7", 125),
-    8: ("Item 8", 150),
-    9: ("Item 9", 175),
+    1: ("Catrina", 25),
+    2: ("Flippers", 25),
+    3: ("Matilda", 25),
+    4: ("Sammy", 30),
+    5: ("Penny", 35),
+    6: ("Humphry", 40),
+    7: ("Carl", 50),
+    8: ("Daisy", 50),
+    9: ("Tweety", 50),
+    10: ("Harry", 75),
+    11: ("Robert", 100),
+    12: ("Dorris", 100),
+    13: ("Ella", 125),
+    14: ("Annabel", 150),
+    15: ("Teressa", 175),
+    16: ("Penny", 200),
+    17: ("Fred", 200),
+    18: ("Walter", 225),
+    19: ("Raulf", 250),
+    20: ("Ophelia", 275),
+    21: ("Winnie", 300),
 }
 
 # Checked against when a username doesn't exist, so a login for an unknown

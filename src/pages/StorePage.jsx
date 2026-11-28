@@ -3,15 +3,27 @@ import '../styles/StorePage.css'
 import { useLanguage } from '../i18n.jsx'
 
 const storeItems = [
-	{ id: 1, name: 'Item 1', price: 25 },
-	{ id: 2, name: 'Item 2', price: 40 },
-	{ id: 3, name: 'Item 3', price: 55 },
-	{ id: 4, name: 'Item 4', price: 70 },
-	{ id: 5, name: 'Item 5', price: 85 },
-	{ id: 6, name: 'Item 6', price: 100 },
-	{ id: 7, name: 'Item 7', price: 125 },
-	{ id: 8, name: 'Item 8', price: 150 },
-	{ id: 9, name: 'Item 9', price: 175 },
+	{ id: 1, name: 'Catrina', price: 25, image: 'cat.png' },
+	{ id: 2, name: 'Flippers', price: 25, image: 'fish.png' },
+	{ id: 3, name: 'Matilda', price: 25, image: 'cow.png' },
+	{ id: 4, name: 'Sammy', price: 30, image: 'snail.png' },
+	{ id: 5, name: 'Penny', price: 35, image: 'pig.png' },
+	{ id: 6, name: 'Humphry', price: 40, image: 'hamster.png' },
+	{ id: 7, name: 'Carl', price: 50, image: 'croc.png' },
+	{ id: 8, name: 'Daisy', price: 50, image: 'dog.png' },
+	{ id: 9, name: 'Tweety', price: 50, image: 'chicken.png' },
+	{ id: 10, name: 'Harry', price: 75, image: 'rabbit.png' },
+	{ id: 11, name: 'Robert', price: 100, image: 'frog.png' },
+	{ id: 12, name: 'Dorris', price: 100, image: 'dolphin.png' },
+	{ id: 13, name: 'Ella', price: 125, image: 'elephant.png' },
+	{ id: 14, name: 'Annabel', price: 150, image: 'horse.png' },
+	{ id: 15, name: 'Teressa', price: 175, image: 'turtle.png' },
+	{ id: 16, name: 'Penny', price: 200, image: 'penguin.png' },
+	{ id: 17, name: 'Fred', price: 200, image: 'fox.png' },
+	{ id: 18, name: 'Walter', price: 225, image: 'whale.png' },
+	{ id: 19, name: 'Raulf', price: 250, image: 'tiger.png' },
+	{ id: 20, name: 'Ophelia', price: 275, image: 'octopus.png' },
+	{ id: 21, name: 'Winnie', price: 300, image: 'water buffalo.png' },
 ]
 
 function StorePage({ coins, onPurchase, purchasedItems }) {
@@ -53,7 +65,7 @@ function StorePage({ coins, onPurchase, purchasedItems }) {
 						return (
 						<article aria-label={`${item.name}, ${item.price} coins`} className="store-item" key={item.id}>
 							<div aria-label={`${item.name} image placeholder`} className="store-item-image" role="img">
-								<span className="store-image-placeholder-text">{t('Image coming soon')}</span>
+								<span><img className="item-image" src={`${item.image}`}></img></span>
 							</div>
 							<div className="store-item-details">
 								<h2>{item.name}</h2>
@@ -75,6 +87,7 @@ function StorePage({ coins, onPurchase, purchasedItems }) {
 						)
 					})}
 				</div>
+				<div><span className="store-balance">{t('Icons courtesy of ')}<a href='https://iconarchive.com'>{t('https://iconarchive.com')}</a></span></div>
 			</section>
 		</main>
 	)
