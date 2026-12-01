@@ -443,6 +443,10 @@ FIRST_FOR_SEARCH["cycle"] = [8362684, 5132234, 9199030, 2677579, 150123, 7098828
 # How many pictures in total for a search, when fewer than 12 should follow the checked ones.
 # "cycle": the six above and only two of Pixabay's bicycles.
 TOTAL_FOR_SEARCH = {"cycle": 8}
+# "acceptable" (a hint for "fine"): Pixabay has no picture of the word, only check marks and
+# unrelated word art, so it shows the checked "fine" pictures on their own.
+FIRST_FOR_SEARCH["acceptable"] = [1468680, 8572773, 6781191, 307289, 1299636]
+ONLY_FIRST_FOR_SEARCH.add("acceptable")
 
 
 def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[str, Any]:
@@ -521,8 +525,8 @@ def search_images(
         for word_row in get_word_rows_by_phrase(query):
             if any(sense.get("pixabay_image_ids") for sense in word_row["senses"] or []):
                 return picked_pictures(word_row["word"].casefold(), key, word_row=word_row) | searched
-    # v13: cycle and review fixes. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v13:{image_type}:{hash_token(query)}"
+    # v14: acceptable. Bump when the filter or FIRST_FOR_SEARCH changes.
+    cache_key = f"mangos:images:v14:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
