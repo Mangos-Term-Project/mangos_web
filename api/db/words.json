@@ -2664,12 +2664,12 @@
     "senses": [
       {
         "definition": "A panel you open to go in or out of a room.",
-        "search_phrase": "wooden door",
+        "search_phrase": "front door",
         "more_searches": [],
         "pixabay_image_ids": [
-          681835,
-          8029231,
-          7913270,
+          1835474,
+          3264790,
+          1331633,
           2096367
         ]
       }
@@ -6414,14 +6414,27 @@
     "senses": [
       {
         "definition": "To do something with a tool or object.",
-        "search_phrase": "using a hammer",
-        "more_searches": [],
+        "search_phrase": "hammering a nail",
+        "more_searches": [
+          "using a pencil",
+          "using a fork"
+        ],
         "pixabay_image_ids": [
-          33617,
-          9287109,
-          306313,
-          35369
-        ]
+          880735,
+          8487618,
+          1300639
+        ],
+        "hint_pictures": {
+          "hammering a nail": [
+            880735
+          ],
+          "using a pencil": [
+            8487618
+          ],
+          "using a fork": [
+            1300639
+          ]
+        }
       }
     ]
   },
