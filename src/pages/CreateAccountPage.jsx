@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../styles/CreateAccountPage.css'
 import { useLanguage } from '../i18n.jsx'
+import { isValidEmail } from '../api/account.js'
 
 // Same rules as the API (api/main.py), so problems show before submitting.
 const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,30}$/
@@ -9,9 +10,10 @@ const NAME_MAX_LENGTH = 256
 const PASSWORD_MIN_LENGTH = 8
 const PASSWORD_MAX_BYTES = 72
 
-function validateAccount({ name, username, password }, confirmation) {
+function validateAccount({ name, email, username, password }, confirmation) {
 	if (!name) return 'Please enter your name.'
 	if (name.length > NAME_MAX_LENGTH) return 'Name must be 256 characters or fewer.'
+	if (email !== undefined && !isValidEmail(email)) return 'Please enter a valid email address.'
 	if (!USERNAME_PATTERN.test(username)) return 'Username must be 3 to 30 characters: letters, numbers or underscores.'
 	if (password.length < PASSWORD_MIN_LENGTH) return 'Password must be at least 8 characters.'
 	if (new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) return 'Password must be at most 72 characters.'
@@ -19,7 +21,7 @@ function validateAccount({ name, username, password }, confirmation) {
 	return ''
 }
 
-function CreateAccountPage({ onSubmit }) {
+function CreateAccountPage({ onSubmit, emailRequired = false }) {
 	const { t } = useLanguage()
 	const [password, setPassword] = useState('')
 	const [confirmation, setConfirmation] = useState('')
@@ -31,6 +33,7 @@ function CreateAccountPage({ onSubmit }) {
 		const formData = new FormData(event.currentTarget)
 		const details = {
 			name: formData.get('name').trim(),
+			email: emailRequired ? (formData.get('email') ?? '').trim() : undefined,
 			username: formData.get('username').trim(),
 			password,
 		}
@@ -71,6 +74,26 @@ function CreateAccountPage({ onSubmit }) {
 						placeholder={t('Your name')}
 						required
 					/>
+
+					{emailRequired && (
+						<>
+							<label htmlFor="new-email">{t('Email address')}</label>
+							<input
+								aria-describedby="new-email-help"
+								autoComplete="email"
+								id="new-email"
+								inputMode="email"
+								maxLength={254}
+								name="email"
+								placeholder="name@example.com"
+								required
+								type="email"
+							/>
+							<p className="create-account-help" id="new-email-help">
+								{t("Yours, or a parent's, guardian's or teacher's. We will send a 6-digit code to it.")}
+							</p>
+						</>
+					)}
 
 					<label htmlFor="new-username">{t('Create a username')}</label>
 					<input

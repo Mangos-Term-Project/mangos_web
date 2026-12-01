@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [tool.setuptools]
-py-modules = ["main", "image_search", "content_filter", "drawings"]
+py-modules = ["main", "image_search", "content_filter", "drawings", "email_service"]
 
 [tool.vercel]
 entrypoint = "main:app"

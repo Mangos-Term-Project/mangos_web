@@ -2,6 +2,7 @@ import hashlib
 import json
 import time
 import logging
+import math
 import os
 import re
 import secrets
@@ -9,7 +10,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import bcrypt
 import certifi
@@ -24,10 +25,12 @@ from pydantic import BaseModel, Field
 from redis import Redis
 
 try:
+    from . import email_service
     from .content_filter import is_blocked
     from .drawings import is_blank_png
     from .image_search import ImageSearchError, fetch_image_by_id, fetch_images
 except ImportError:
+    import email_service
     from content_filter import is_blocked
     from drawings import is_blank_png
     from image_search import ImageSearchError, fetch_image_by_id, fetch_images
@@ -99,6 +102,9 @@ class RegisterRequest(BaseModel):
     name: str
     username: str
     password: str
+    # The learner's own, or a parent's, guardian's or teacher's. Only used when
+    # email verification is required.
+    email: str | None = Field(default=None, max_length=email_service.EMAIL_MAX_LENGTH)
 
 
 class LoginRequest(BaseModel):
@@ -124,6 +130,15 @@ class QuizAnswerRequest(BaseModel):
 
 class StorePurchaseRequest(BaseModel):
     item_id: int
+
+
+class EmailRequest(BaseModel):
+    # Leave out to send a new code to the address the last code went to.
+    email: str | None = Field(default=None, max_length=email_service.EMAIL_MAX_LENGTH)
+
+
+class EmailCodeRequest(BaseModel):
+    code: str = Field(max_length=12)
 
 
 @app.middleware("http")
@@ -249,13 +264,20 @@ def password_matches(password: str, password_hash: str) -> bool:
         return False
 
 
-def user_response(row: dict[str, Any]) -> dict[str, Any]:
+def user_response(row: dict[str, Any], email_verified: bool) -> dict[str, Any]:
     return {
         "user_id": str(row["user_id"]),
         "username": row["username"],
         "name": row["name"] or row["username"],
         "coins": int(row.get("total_coins") or 0),
+        "email_verified": email_verified,
+        "email_required": email_service.verification_required(),
     }
+
+
+def has_verified_email(cursor: Any, user_id: Any) -> bool:
+    cursor.execute("SELECT 1 FROM user_emails WHERE user_id = %s", (str(user_id),))
+    return cursor.fetchone() is not None
 
 
 def authenticated_user_id(request: Request) -> str:
@@ -267,6 +289,21 @@ def authenticated_user_id(request: Request) -> str:
         user_id = store.get(session_key(token))
     if user_id is None:
         raise HTTPException(status_code=401, detail="Not logged in.")
+    return user_id
+
+
+def verified_user_id(request: Request) -> str:
+    """Like authenticated_user_id, but also requires a verified email while verification is required.
+
+    Sign-in, account and email endpoints use authenticated_user_id so an
+    unverified account can still add and verify its email.
+    """
+    user_id = authenticated_user_id(request)
+    if email_service.verification_required():
+        with get_connection("check email verification") as connection, connection.cursor() as cursor:
+            verified = has_verified_email(cursor, user_id)
+        if not verified:
+            raise HTTPException(status_code=403, detail="Please verify your email to continue.")
     return user_id
 
 
@@ -295,12 +332,10 @@ def get_or_create_in_progress_set(cursor: Any, user_id: str) -> dict[str, Any]:
     return set_row
 
 
-@app.get("/api/users")
-def get_users() -> list[dict[str, Any]]:
-    with get_connection("fetch users") as connection, connection.cursor() as cursor:
-        cursor.execute("SELECT user_id, username, created_at FROM users")
-        rows = cursor.fetchall()
-    return [dict(row) for row in rows]
+@app.get("/api/auth/config")
+def auth_config() -> dict[str, bool]:
+    """Public: lets the sign-up page know whether to ask for an email."""
+    return {"email_verification_required": email_service.verification_required()}
 
 
 @app.post("/api/auth/register", status_code=201)
@@ -308,6 +343,11 @@ def register(body: RegisterRequest, request: Request, response: Response) -> dic
     name = body.name.strip()
     username = body.username.strip().lower()
     password = body.password
+    email = None
+    if email_service.verification_required():
+        email = email_service.normalize_email(body.email or "")
+        if email is None:
+            raise HTTPException(status_code=400, detail="Please enter a valid email address.")
 
     if not name:
         raise HTTPException(status_code=400, detail="Please enter your name.")
@@ -341,7 +381,18 @@ def register(body: RegisterRequest, request: Request, response: Response) -> dic
         token = create_session(user_id)
 
     set_session_cookie(response, request, token)
-    return user_response({"user_id": user_id, "username": username, "name": name, "total_coins": 0})
+    result = user_response(
+        {"user_id": user_id, "username": username, "name": name, "total_coins": 0},
+        email_verified=False,
+    )
+    if email is not None:
+        # The account is already saved. If the email cannot be sent, the
+        # learner can ask for a new code from the verification page.
+        try:
+            result["email_code"] = issue_email_code(str(user_id), email)
+        except HTTPException as error:
+            result["email_code"] = {"sent": False, "detail": error.detail}
+    return result
 
 
 @app.post("/api/auth/login")
@@ -360,9 +411,10 @@ def login(body: LoginRequest, request: Request, response: Response) -> dict[str,
         if row is None or not matched:
             raise HTTPException(status_code=401, detail=LOGIN_FAILED)
         token = create_session(row["user_id"])
+        verified = has_verified_email(cursor, row["user_id"])
 
     set_session_cookie(response, request, token)
-    return user_response(row)
+    return user_response(row, email_verified=verified)
 
 
 @app.get("/api/auth/me")
@@ -378,10 +430,11 @@ def get_current_user(request: Request) -> dict[str, Any]:
             (user_id,),
         )
         row = cursor.fetchone()
+        verified = has_verified_email(cursor, user_id) if row is not None else False
 
     if row is None:
         raise HTTPException(status_code=401, detail="Not logged in.")
-    return user_response(row)
+    return user_response(row, email_verified=verified)
 
 
 # Open Pixabay results for these topics show weapons, explosions, or unrelated
@@ -590,7 +643,7 @@ def search_images(
 ):
     """Picture search. `q` is in English; `typed` is what the learner typed when that was
     Spanish or French (the website translates it to English for `q`), and `lang` its language."""
-    user_id = authenticated_user_id(request)
+    user_id = verified_user_id(request)
     query = " ".join(q.split()).casefold()
     typed = " ".join(typed.split()).casefold()
     if not query:
@@ -716,7 +769,7 @@ def word_pictures(
     part_of_speech: str | None = Query(default=None, pattern="^(noun|verb|adjective)$"),
 ):
     """Hand-picked pictures for a vocabulary word; empty when none are picked yet."""
-    authenticated_user_id(request)
+    verified_user_id(request)
     normalized = word.strip().casefold()
     key = os.getenv("PIXABAY_API_KEY", "").strip()
     if not key:
@@ -729,7 +782,7 @@ def get_next_word(
     request: Request,
     exclude_words: list[str] = Query(default=[]),
 ) -> dict[str, Any] | None:
-    user_id = authenticated_user_id(request)
+    user_id = verified_user_id(request)
     excluded_words = [word.strip().lower() for word in exclude_words if word.strip()]
 
     with get_connection("fetch next word") as connection, connection.cursor() as cursor:
@@ -783,7 +836,7 @@ def get_next_word(
 
 @app.get("/api/flashcard-sets")
 def get_flashcard_sets(request: Request) -> list[dict[str, Any]]:
-    user_id = authenticated_user_id(request)
+    user_id = verified_user_id(request)
     with get_connection("fetch flash card sets") as connection, connection.cursor() as cursor:
         cursor.execute(
             "SELECT s.set_id, s.name AS set_name, s.status, f.flashcard_id, w.word, p.drawing_url "
@@ -818,7 +871,7 @@ def get_flashcard_sets(request: Request) -> list[dict[str, Any]]:
 
 @app.get("/api/flashcards")
 def get_flashcards(request: Request) -> list[dict[str, str | None]]:
-    user_id = authenticated_user_id(request)
+    user_id = verified_user_id(request)
     with get_connection("fetch flash cards") as connection, connection.cursor() as cursor:
         cursor.execute(
             "SELECT f.flashcard_id, w.word, p.drawing_url "
@@ -843,7 +896,7 @@ def get_flashcards(request: Request) -> list[dict[str, str | None]]:
 
 @app.post("/api/flashcards", status_code=201)
 def create_flashcard(body: FlashCardRequest, request: Request) -> dict[str, Any]:
-    user_id = authenticated_user_id(request)
+    user_id = verified_user_id(request)
     word_id = str(body.word_id)
     if not body.drawing.startswith("data:image/png;base64,"):
         raise HTTPException(status_code=400, detail="The drawing must be a PNG image.")
@@ -911,7 +964,7 @@ def create_flashcard(body: FlashCardRequest, request: Request) -> dict[str, Any]
 def update_flashcard_drawing(flashcard_id: UUID, body: FlashCardDrawingRequest, request: Request) -> dict[str, Any]:
     """Replace the drawing on one of the learner's own flash cards. The word, set,
     coins and review progress stay as they are."""
-    user_id = authenticated_user_id(request)
+    user_id = verified_user_id(request)
     if not body.drawing.startswith("data:image/png;base64,"):
         raise HTTPException(status_code=400, detail="The drawing must be a PNG image.")
     if is_blank_png(body.drawing):
@@ -948,7 +1001,7 @@ def update_flashcard_drawing(flashcard_id: UUID, body: FlashCardDrawingRequest, 
 
 @app.post("/api/quiz/answer")
 def record_quiz_answer(body: QuizAnswerRequest, request: Request) -> dict[str, Any]:
-    user_id = authenticated_user_id(request)
+    user_id = verified_user_id(request)
     if body.selected_flashcard_id != body.flashcard_id:
         raise HTTPException(status_code=400, detail="The selected answer is not correct.")
 
@@ -998,7 +1051,7 @@ def record_quiz_answer(body: QuizAnswerRequest, request: Request) -> dict[str, A
 
 @app.get("/api/store/purchases")
 def get_store_purchases(request: Request) -> list[dict[str, Any]]:
-    user_id = authenticated_user_id(request)
+    user_id = verified_user_id(request)
     with get_connection("fetch store purchases") as connection, connection.cursor() as cursor:
         cursor.execute(
             "SELECT item_id AS id, item_name AS name, coin_cost AS price "
@@ -1011,7 +1064,7 @@ def get_store_purchases(request: Request) -> list[dict[str, Any]]:
 
 @app.post("/api/store/purchases", status_code=201)
 def purchase_store_item(body: StorePurchaseRequest, request: Request) -> dict[str, Any]:
-    user_id = authenticated_user_id(request)
+    user_id = verified_user_id(request)
     item = STORE_CATALOG.get(body.item_id)
     if item is None:
         raise HTTPException(status_code=404, detail="That store item is not available.")
@@ -1055,6 +1108,175 @@ def purchase_store_item(body: StorePurchaseRequest, request: Request) -> dict[st
         "coins": total_coins,
         "item": {"id": body.item_id, "name": item_name, "price": coin_cost},
     }
+
+
+# Fixed sentences (not "{n} tries left") so the website can translate them.
+WRONG_CODE_MESSAGES = {
+    4: "That code is not right. 4 tries left.",
+    3: "That code is not right. 3 tries left.",
+    2: "That code is not right. 2 tries left.",
+    1: "That code is not right. 1 try left.",
+}
+
+
+def resend_wait_seconds(seconds_since_last: Any) -> int:
+    if seconds_since_last is None:
+        return 0
+    return max(0, math.ceil(email_service.RESEND_COOLDOWN_SECONDS - float(seconds_since_last)))
+
+
+def email_status(cursor: Any, user_id: str) -> dict[str, Any]:
+    cursor.execute("SELECT email FROM user_emails WHERE user_id = %s", (user_id,))
+    row = cursor.fetchone()
+    # A code that can still be used, so the verify page survives a reload.
+    cursor.execute(
+        "SELECT email FROM email_verification_codes WHERE user_id = %s AND used_at IS NULL "
+        "AND expires_at > now() AND attempts < %s ORDER BY created_at DESC LIMIT 1",
+        (user_id, email_service.MAX_ATTEMPTS_PER_CODE),
+    )
+    pending = cursor.fetchone()
+    cursor.execute(
+        "SELECT EXTRACT(EPOCH FROM now() - MAX(created_at)) AS seconds_since_last "
+        "FROM email_verification_codes WHERE user_id = %s",
+        (user_id,),
+    )
+    seconds_since_last = cursor.fetchone()["seconds_since_last"]
+    return {
+        "required": email_service.verification_required(),
+        "verified": row is not None,
+        "email_masked": email_service.mask_email(row["email"]) if row else None,
+        "code_active": pending is not None,
+        "pending_email_masked": email_service.mask_email(pending["email"]) if pending else None,
+        "resend_wait_seconds": resend_wait_seconds(seconds_since_last),
+    }
+
+
+def require_email_feature() -> None:
+    if not email_service.feature_enabled():
+        raise HTTPException(status_code=503, detail="Email verification is turned off on this server.")
+    if not email_service.is_configured():
+        raise HTTPException(status_code=503, detail="Email sending is not set up on this server yet.")
+
+
+def issue_email_code(user_id: str, email: str) -> dict[str, Any]:
+    """Create and send a new code, enforcing the resend limits. Raises HTTPException on failure."""
+    require_email_feature()
+    with get_connection("send email code") as connection, connection.cursor() as cursor:
+        # Lock the account row so two quick requests cannot both pass the limits.
+        cursor.execute("SELECT user_id FROM users WHERE user_id = %s FOR UPDATE", (user_id,))
+        if cursor.fetchone() is None:
+            raise HTTPException(status_code=401, detail="Not logged in.")
+        cursor.execute(
+            "SELECT COUNT(*) AS recent, EXTRACT(EPOCH FROM now() - MAX(created_at)) AS seconds_since_last "
+            "FROM email_verification_codes WHERE user_id = %s AND created_at > now() - interval '1 hour'",
+            (user_id,),
+        )
+        limits = cursor.fetchone()
+        if resend_wait_seconds(limits["seconds_since_last"]) > 0:
+            raise HTTPException(status_code=429, detail="Please wait a minute before asking for another code.")
+        if limits["recent"] >= email_service.MAX_CODES_PER_HOUR:
+            raise HTTPException(status_code=429, detail="Too many codes this hour. Please try again later.")
+
+        # A new code replaces any earlier one.
+        cursor.execute(
+            "UPDATE email_verification_codes SET used_at = now() WHERE user_id = %s AND used_at IS NULL",
+            (user_id,),
+        )
+        code_id = str(uuid4())
+        code = email_service.generate_code()
+        cursor.execute(
+            "INSERT INTO email_verification_codes (code_id, user_id, email, code_hash, expires_at) "
+            "VALUES (%s, %s, %s, %s, now() + make_interval(mins => %s))",
+            (code_id, user_id, email, email_service.hash_code(code_id, code), email_service.CODE_TTL_MINUTES),
+        )
+        try:
+            email_service.send_verification_email(email, code)
+        except email_service.EmailDeliveryFailed:
+            # Rolls back the new code, so nothing is stored for an email that was not sent.
+            raise HTTPException(status_code=502, detail="We could not send the email. Please try again later.") from None
+
+    return {
+        "sent": True,
+        "email_masked": email_service.mask_email(email),
+        "expires_in_minutes": email_service.CODE_TTL_MINUTES,
+        "resend_wait_seconds": email_service.RESEND_COOLDOWN_SECONDS,
+    }
+
+
+@app.get("/api/account")
+def get_account(request: Request) -> dict[str, Any]:
+    user_id = authenticated_user_id(request)
+    with get_connection("fetch account") as connection, connection.cursor() as cursor:
+        return {"email": email_status(cursor, user_id)}
+
+
+@app.post("/api/account/email")
+def request_email_code(body: EmailRequest, request: Request) -> dict[str, Any]:
+    """Send a code to an email (also to change the email). Without an email, send
+    a new code to the address of the last one, which the page only knows masked."""
+    user_id = authenticated_user_id(request)
+    require_email_feature()
+    if body.email is None:
+        with get_connection("find email for new code") as connection, connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT email FROM email_verification_codes WHERE user_id = %s ORDER BY created_at DESC LIMIT 1",
+                (user_id,),
+            )
+            row = cursor.fetchone()
+        email = row["email"] if row else None
+    else:
+        email = email_service.normalize_email(body.email)
+    if email is None:
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    return issue_email_code(user_id, email)
+
+
+@app.post("/api/account/email/verify")
+def verify_email_code(body: EmailCodeRequest, request: Request) -> dict[str, Any]:
+    user_id = authenticated_user_id(request)
+    require_email_feature()
+    code = body.code.strip()
+    if not re.fullmatch(r"\d{%d}" % email_service.CODE_LENGTH, code):
+        raise HTTPException(status_code=400, detail="Enter the 6-digit code from the email.")
+
+    failure: HTTPException | None = None
+    with get_connection("verify email code") as connection, connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT code_id, email, code_hash, attempts, (expires_at <= now()) AS expired "
+            "FROM email_verification_codes WHERE user_id = %s AND used_at IS NULL "
+            "ORDER BY created_at DESC LIMIT 1 FOR UPDATE",
+            (user_id,),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            failure = HTTPException(status_code=400, detail="There is no active code. Ask for a new one.")
+        elif row["expired"]:
+            failure = HTTPException(status_code=400, detail="That code has expired. Ask for a new one.")
+        elif row["attempts"] >= email_service.MAX_ATTEMPTS_PER_CODE:
+            failure = HTTPException(status_code=429, detail="Too many wrong tries. Ask for a new code.")
+        elif not email_service.code_matches(str(row["code_id"]), code, row["code_hash"]):
+            # Saved even though the request fails (the error is raised after the
+            # commit), so every wrong guess counts.
+            cursor.execute(
+                "UPDATE email_verification_codes SET attempts = attempts + 1 WHERE code_id = %s",
+                (row["code_id"],),
+            )
+            left = email_service.MAX_ATTEMPTS_PER_CODE - row["attempts"] - 1
+            failure = (
+                HTTPException(status_code=400, detail=WRONG_CODE_MESSAGES[left]) if left > 0
+                else HTTPException(status_code=429, detail="Too many wrong tries. Ask for a new code.")
+            )
+        else:
+            cursor.execute("UPDATE email_verification_codes SET used_at = now() WHERE code_id = %s", (row["code_id"],))
+            cursor.execute(
+                "INSERT INTO user_emails (user_id, email, verified_at) VALUES (%s, %s, now()) "
+                "ON CONFLICT (user_id) DO UPDATE SET email = EXCLUDED.email, verified_at = now()",
+                (user_id, row["email"]),
+            )
+            status = email_status(cursor, user_id)
+    if failure is not None:
+        raise failure
+    return status
 
 
 @app.post("/api/auth/logout")

@@ -65,6 +65,13 @@
 	outline-offset: 1px;
 }
 
+.create-account-help {
+	margin: -2px 0 4px;
+	color: var(--cocoa-600);
+	font-size: 0.85rem;
+	line-height: 1.45;
+}
+
 .password-error {
 	margin: 0;
 	color: #a33425;
