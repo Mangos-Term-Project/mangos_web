@@ -469,7 +469,17 @@
           3129516,
           2236749,
           1302430
-        ]
+        ],
+        "hint_pictures": {
+          "a few cookies": [
+            4245030,
+            3129516,
+            2236749
+          ],
+          "three apples": [
+            1302430
+          ]
+        }
       }
     ]
   },
@@ -492,7 +502,16 @@
           307289,
           307076,
           6781191
-        ]
+        ],
+        "hint_pictures": {
+          "smiling thumbs up": [
+            8572773,
+            6781191
+          ],
+          "ok hand sign": [
+            307289
+          ]
+        }
       }
     ]
   },
@@ -648,7 +667,18 @@
           31664,
           1429327,
           1292787
-        ]
+        ],
+        "hint_pictures": {
+          "thumbs up": [
+            8081644,
+            1748813,
+            31664,
+            1429327
+          ],
+          "green check": [
+            1292787
+          ]
+        }
       }
     ]
   },
@@ -1527,7 +1557,18 @@
           624734,
           9812076,
           3176407
-        ]
+        ],
+        "hint_pictures": {
+          "stern face": [
+            156097,
+            624734
+          ],
+          "student taking a test": [
+            9812076,
+            3176407,
+            624734
+          ]
+        }
       }
     ]
   },
@@ -3421,16 +3462,30 @@
     "senses": [
       {
         "definition": "What happens because of something else.",
-        "search_phrase": "final scoreboard",
+        "search_phrase": "tennis scoreboard",
         "more_searches": [
-          "finish line winner"
+          "winning the game",
+          "crossing the finish line"
         ],
         "pixabay_image_ids": [
           1938928,
           4691362,
           1511866,
           3857339
-        ]
+        ],
+        "hint_pictures": {
+          "tennis scoreboard": [
+            1938928,
+            4691362
+          ],
+          "winning the game": [
+            1511866,
+            4691362
+          ],
+          "crossing the finish line": [
+            3857339
+          ]
+        }
       }
     ]
   },

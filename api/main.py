@@ -467,6 +467,32 @@ def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[st
     return result | {"images": (first + rest)[:TOTAL_FOR_SEARCH.get(query, 12)]}
 
 
+def singular_of(word: str) -> str | None:
+    """"results" -> "result", "families" -> "family"; None for words that are not plurals."""
+    if " " in word or len(word) < 4:
+        return None
+    if word.endswith("ies"):
+        return word[:-3] + "y"
+    if word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
+    return None
+
+
+def only_this_hint(picked: dict[str, Any], word_row: dict[str, Any], hint: str) -> dict[str, Any]:
+    """A hint's own pictures, when the word lists them in "hint_pictures" (e.g. result's
+    "crossing the finish line" shows the runner). The word itself still shows every picture."""
+    for sense_index, sense in enumerate(word_row["senses"] or []):
+        ids = {k.casefold(): v for k, v in (sense.get("hint_pictures") or {}).items()}.get(hint)
+        if ids:
+            by_id = {image["id"]: image for image in picked.get("images", [])}
+            images = [by_id[i] for i in ids if i in by_id]
+            if images:
+                group = next((g for g in picked.get("groups", []) if g.get("sense") == sense_index),
+                             {"part": word_row["part_of_speech"], "sense": sense_index})
+                return picked | {"images": images, "groups": [group | {"images": images}]}
+    return picked
+
+
 def without_hidden(result: dict[str, Any], query: str) -> dict[str, Any]:
     hidden = HIDDEN_EVERYWHERE | HIDDEN_FOR_SEARCH.get(query, set())
     if not hidden:
@@ -510,6 +536,11 @@ def search_images(
     searched = {"searched": query}
     # Vocabulary definitions, phrases, and curated Pixabay IDs live in PostgreSQL.
     word_rows = get_drawable_word_rows(query)
+    if not word_rows and singular_of(query):
+        # "results" -> result, "families" -> family. Nouns only: "news" is not "new".
+        word_rows = [row for row in get_drawable_word_rows(singular_of(query)) if row["part_of_speech"] == "noun"]
+        if word_rows:
+            query = singular_of(query)
     if word_rows:
         word_row = word_rows[0]
         senses = word_row["senses"] or []
@@ -524,7 +555,8 @@ def search_images(
         # Only phrases: single words such as "basketball" (a hint for the color orange) search normally.
         for word_row in get_word_rows_by_phrase(query):
             if any(sense.get("pixabay_image_ids") for sense in word_row["senses"] or []):
-                return picked_pictures(word_row["word"].casefold(), key, word_row=word_row) | searched
+                picked = picked_pictures(word_row["word"].casefold(), key, word_row=word_row)
+                return only_this_hint(picked, word_row, query) | searched
     # v14: acceptable. Bump when the filter or FIRST_FOR_SEARCH changes.
     cache_key = f"mangos:images:v14:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
