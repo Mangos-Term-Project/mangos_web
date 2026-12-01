@@ -2073,13 +2073,23 @@
       {
         "definition": "Several different kinds.",
         "search_phrase": "assorted candies",
-        "more_searches": [],
+        "more_searches": [
+          "different fruits"
+        ],
         "pixabay_image_ids": [
           993781,
-          1514016,
           8297362,
-          5702225
-        ]
+          1600023
+        ],
+        "hint_pictures": {
+          "assorted candies": [
+            993781,
+            8297362
+          ],
+          "different fruits": [
+            1600023
+          ]
+        }
       }
     ]
   },
