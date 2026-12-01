@@ -71,6 +71,45 @@ You can switch between A and B at any time by changing those two lines in `.env`
 2. In a second terminal, start the website with `npm run dev` (from the repository root).
 3. Open http://localhost:5173 (use `localhost`, not `127.0.0.1`).
 
+## Email verification
+When it is on, a new account must give an email (the learner's own, or a
+parent's, guardian's or teacher's; one address may be shared by several
+learners) and enter the 6-digit code sent to it before it can draw, quiz or use
+the store. Existing accounts with no email are asked for one at their next
+login. Code rules are in `email_service.py`: 15 minutes, one use, 5 tries, a
+60-second wait between codes and at most 3 codes an hour. Only a hash of each
+code is stored; codes and full addresses are never logged.
+
+It is **off** unless `EMAIL_VERIFICATION_ENABLED=true` **and** `SMTP_HOST` and
+`SMTP_FROM` are set. Otherwise sign-up has no email field and nothing changes.
+
+| Variable | Meaning |
+| --- | --- |
+| `EMAIL_VERIFICATION_ENABLED` | `true` to turn it on (default `false`) |
+| `SMTP_HOST`, `SMTP_PORT` | The provider's SMTP server; port `587` (default) |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | SMTP login, if the provider needs one |
+| `SMTP_FROM` | Sender, such as `Mangos <no-reply@example.com>` |
+| `SMTP_STARTTLS` | `true` (default) for port 587. Port 465 (implicit TLS) is not supported |
+
+**Before turning it on in Vercel:** run
+`api/migrations/003_email_verification.sql` once in the Supabase SQL editor,
+then set the variables above in Vercel and redeploy.
+
+**Local testing** (Option B; nothing is really sent): start a test inbox with
+```
+docker run -d --name mangos-mailpit -p 127.0.0.1:11025:1025 -p 127.0.0.1:18025:8025 axllent/mailpit
+```
+then add to `.env`:
+```
+EMAIL_VERIFICATION_ENABLED=true
+SMTP_HOST=127.0.0.1
+SMTP_PORT=11025
+SMTP_STARTTLS=false
+SMTP_FROM="Mangos Local <no-reply@mangos.test>"
+```
+Run `python api/db/setup_local.py` (it adds the two new tables), restart the
+API, and sign up. The code arrives at http://127.0.0.1:18025.
+
 ## Drawable vocabulary
 The Draw page reads its prompt, part of speech, definitions, suggested search
 phrases, and hand-picked Pixabay image IDs from the PostgreSQL `word` table
