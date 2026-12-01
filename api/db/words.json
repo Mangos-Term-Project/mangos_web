@@ -81,7 +81,6 @@
         "pixabay_image_ids": [
           9041767,
           29492,
-          145013,
           9452001
         ]
       }
@@ -95,13 +94,31 @@
       {
         "definition": "Full of light.",
         "search_phrase": "sun shining",
-        "more_searches": [],
+        "more_searches": [
+          "bright lamp"
+        ],
         "pixabay_image_ids": [
           2026487,
           625805,
           157522,
-          2024473
-        ]
+          2024473,
+          310054,
+          151309,
+          1125016
+        ],
+        "hint_pictures": {
+          "sun shining": [
+            2026487,
+            625805,
+            157522,
+            2024473
+          ],
+          "bright lamp": [
+            310054,
+            151309,
+            1125016
+          ]
+        }
       }
     ]
   },
@@ -141,14 +158,26 @@
     "senses": [
       {
         "definition": "Peaceful and quiet.",
-        "search_phrase": "calm lake",
-        "more_searches": [],
+        "search_phrase": "calm and relaxed",
+        "more_searches": [
+          "taking a deep breath"
+        ],
         "pixabay_image_ids": [
-          4387209,
-          6207925,
-          6260668,
-          8691370
-        ]
+          9896905,
+          8454037,
+          7528399,
+          8175606
+        ],
+        "hint_pictures": {
+          "calm and relaxed": [
+            9896905,
+            8454037
+          ],
+          "taking a deep breath": [
+            7528399,
+            8175606
+          ]
+        }
       }
     ]
   },
@@ -178,14 +207,33 @@
     "senses": [
       {
         "definition": "Not dirty.",
-        "search_phrase": "clean kitchen",
-        "more_searches": [],
+        "search_phrase": "cleaning a room",
+        "more_searches": [
+          "washing hands",
+          "washing dishes"
+        ],
         "pixabay_image_ids": [
-          8175613,
-          2025752,
-          161124,
-          3569876
-        ]
+          10088903,
+          9053200,
+          9865572,
+          4818792,
+          4934590,
+          8175613
+        ],
+        "hint_pictures": {
+          "cleaning a room": [
+            10088903,
+            9053200,
+            9865572
+          ],
+          "washing hands": [
+            4818792,
+            4934590
+          ],
+          "washing dishes": [
+            8175613
+          ]
+        }
       }
     ]
   },
@@ -215,13 +263,32 @@
       {
         "definition": "Having a low temperature.",
         "search_phrase": "snow and ice",
-        "more_searches": [],
+        "more_searches": [
+          "ice cubes",
+          "shivering"
+        ],
         "pixabay_image_ids": [
-          4687221,
+          9168141,
+          5644263,
           64157,
-          8413748,
-          6858401
-        ]
+          3506782,
+          10015995,
+          7497340
+        ],
+        "hint_pictures": {
+          "snow and ice": [
+            9168141,
+            5644263,
+            64157
+          ],
+          "ice cubes": [
+            3506782
+          ],
+          "shivering": [
+            10015995,
+            7497340
+          ]
+        }
       }
     ]
   },
@@ -392,14 +459,29 @@
     "senses": [
       {
         "definition": "Hard to do or understand.",
-        "search_phrase": "maze",
-        "more_searches": [],
+        "search_phrase": "lifting something heavy",
+        "more_searches": [
+          "climbing a steep mountain",
+          "confusing problem"
+        ],
         "pixabay_image_ids": [
-          7447920,
-          4121590,
-          2037286,
-          155972
-        ]
+          24401,
+          10434765,
+          10223379,
+          3082809
+        ],
+        "hint_pictures": {
+          "lifting something heavy": [
+            24401,
+            10434765
+          ],
+          "climbing a steep mountain": [
+            10223379
+          ],
+          "confusing problem": [
+            3082809
+          ]
+        }
       }
     ]
   },
@@ -410,14 +492,26 @@
     "senses": [
       {
         "definition": "Before the usual time.",
-        "search_phrase": "sunrise alarm clock",
-        "more_searches": [],
+        "search_phrase": "waking up early",
+        "more_searches": [
+          "rooster at sunrise"
+        ],
         "pixabay_image_ids": [
-          6564536,
-          6564569,
           1968097,
-          1673577
-        ]
+          7054299,
+          2759824,
+          5245325
+        ],
+        "hint_pictures": {
+          "waking up early": [
+            1968097,
+            7054299,
+            2759824
+          ],
+          "rooster at sunrise": [
+            5245325
+          ]
+        }
       }
     ]
   },
@@ -429,13 +523,26 @@
       {
         "definition": "Not hard to do.",
         "search_phrase": "easy puzzle",
-        "more_searches": [],
+        "more_searches": [
+          "easy as ABC",
+          "one plus one"
+        ],
         "pixabay_image_ids": [
-          162124,
-          9638685,
-          9308134,
-          9308130
-        ]
+          2608936,
+          10544560,
+          3456736
+        ],
+        "hint_pictures": {
+          "easy puzzle": [
+            2608936
+          ],
+          "easy as ABC": [
+            10544560
+          ],
+          "one plus one": [
+            3456736
+          ]
+        }
       }
     ]
   },
@@ -483,13 +590,29 @@
       {
         "definition": "Known well.",
         "search_phrase": "old friends",
-        "more_searches": [],
+        "more_searches": [
+          "grandparent and grandchild"
+        ],
         "pixabay_image_ids": [
           8650290,
-          7808776,
           10365694,
-          4187953
-        ]
+          4187953,
+          7674748,
+          1822560,
+          6832792
+        ],
+        "hint_pictures": {
+          "old friends": [
+            8650290,
+            10365694,
+            4187953
+          ],
+          "grandparent and grandchild": [
+            7674748,
+            1822560,
+            6832792
+          ]
+        }
       }
     ]
   },
@@ -502,13 +625,17 @@
         "definition": "Not many.",
         "search_phrase": "a few cookies",
         "more_searches": [
-          "three apples"
+          "three apples",
+          "counting on fingers"
         ],
         "pixabay_image_ids": [
           4245030,
           3129516,
           2236749,
-          1302430
+          1302430,
+          157714,
+          157936,
+          1298308
         ],
         "hint_pictures": {
           "a few cookies": [
@@ -518,6 +645,11 @@
           ],
           "three apples": [
             1302430
+          ],
+          "counting on fingers": [
+            157714,
+            157936,
+            1298308
           ]
         }
       }
@@ -583,7 +715,6 @@
         "search_phrase": "flat road",
         "more_searches": [],
         "pixabay_image_ids": [
-          10250377,
           8865137,
           962690,
           5899921
@@ -666,7 +797,6 @@
         "search_phrase": "full glass",
         "more_searches": [],
         "pixabay_image_ids": [
-          305660,
           305659,
           303285
         ]
@@ -787,7 +917,6 @@
         "pixabay_image_ids": [
           9295105,
           8985311,
-          9200129,
           10001720
         ]
       }
@@ -801,13 +930,31 @@
       {
         "definition": "Well and strong.",
         "search_phrase": "fresh vegetables",
-        "more_searches": [],
+        "more_searches": [
+          "kids exercising"
+        ],
         "pixabay_image_ids": [
           575529,
           320081,
           155616,
-          40295
-        ]
+          40295,
+          2027156,
+          2034538,
+          8070375
+        ],
+        "hint_pictures": {
+          "fresh vegetables": [
+            575529,
+            320081,
+            155616,
+            40295
+          ],
+          "kids exercising": [
+            2027156,
+            2034538,
+            8070375
+          ]
+        }
       }
     ]
   },
@@ -872,14 +1019,26 @@
     "senses": [
       {
         "definition": "Having a high temperature.",
-        "search_phrase": "fire flames",
-        "more_searches": [],
+        "search_phrase": "campfire",
+        "more_searches": [
+          "cozy fireplace"
+        ],
         "pixabay_image_ids": [
-          422746,
-          1363003,
-          1943313,
-          1073217
-        ]
+          1867275,
+          123784,
+          2178749,
+          1975215
+        ],
+        "hint_pictures": {
+          "campfire": [
+            1867275,
+            123784
+          ],
+          "cozy fireplace": [
+            2178749,
+            1975215
+          ]
+        }
       }
     ]
   },
@@ -890,11 +1049,12 @@
     "senses": [
       {
         "definition": "About people.",
-        "search_phrase": "human hand",
+        "search_phrase": "a single person",
         "more_searches": [],
         "pixabay_image_ids": [
-          8331123,
-          1925875
+          2754269,
+          3101953,
+          2026669
         ]
       }
     ]
@@ -906,13 +1066,31 @@
     "senses": [
       {
         "definition": "Matters a lot.",
-        "search_phrase": "red important stamp",
-        "more_searches": [],
+        "search_phrase": "studying for an important test",
+        "more_searches": [
+          "graduating from school",
+          "red important stamp"
+        ],
         "pixabay_image_ids": [
-          1705212,
-          4685285,
-          4727720
-        ]
+          9812077,
+          361516,
+          4502796,
+          521545,
+          1705212
+        ],
+        "hint_pictures": {
+          "studying for an important test": [
+            9812077,
+            361516
+          ],
+          "graduating from school": [
+            4502796,
+            521545
+          ],
+          "red important stamp": [
+            1705212
+          ]
+        }
       }
     ]
   },
@@ -923,14 +1101,24 @@
     "senses": [
       {
         "definition": "Catches your attention.",
-        "search_phrase": "curious child",
-        "more_searches": [],
+        "search_phrase": "looking through a telescope",
+        "more_searches": [
+          "colorful clownfish"
+        ],
         "pixabay_image_ids": [
-          3326960,
-          8433758,
-          8020367,
-          8867109
-        ]
+          10071754,
+          8725323,
+          9683275
+        ],
+        "hint_pictures": {
+          "looking through a telescope": [
+            10071754,
+            8725323
+          ],
+          "colorful clownfish": [
+            9683275
+          ]
+        }
       }
     ]
   },
@@ -1037,9 +1225,9 @@
         "search_phrase": "law justice",
         "more_searches": [],
         "pixabay_image_ids": [
-          8442199,
-          2071539,
-          5665991
+          5665991,
+          2492011,
+          719066
         ]
       }
     ]
@@ -1156,8 +1344,7 @@
         "pixabay_image_ids": [
           10259753,
           145215,
-          2831535,
-          7103575
+          2831535
         ]
       },
       {
@@ -1336,13 +1523,22 @@
     "senses": [
       {
         "definition": "Different from the one already mentioned.",
-        "search_phrase": "choice doors",
-        "more_searches": [],
+        "search_phrase": "one glove and the other",
+        "more_searches": [
+          "the other fruit"
+        ],
         "pixabay_image_ids": [
-          1013678,
-          6689322,
-          6882667
-        ]
+          3744948,
+          2637058
+        ],
+        "hint_pictures": {
+          "one glove and the other": [
+            3744948
+          ],
+          "the other fruit": [
+            2637058
+          ]
+        }
       }
     ]
   },
@@ -1393,8 +1589,6 @@
         "more_searches": [],
         "pixabay_image_ids": [
           4025287,
-          564244,
-          8628154,
           5688115
         ]
       }
@@ -1443,7 +1637,6 @@
         "search_phrase": "public park",
         "more_searches": [],
         "pixabay_image_ids": [
-          10541396,
           2039987,
           8673807
         ]
@@ -1583,8 +1776,7 @@
           10319001,
           9810659,
           31883,
-          160826,
-          98597
+          160826
         ],
         "hint_pictures": {
           "child wearing helmet": [
@@ -1659,11 +1851,8 @@
         "pixabay_image_ids": [
           2797403,
           5433471,
-          3421907,
-          1660345,
           4613193,
-          5740589,
-          6378445
+          5740589
         ]
       }
     ]
@@ -1693,14 +1882,24 @@
     "senses": [
       {
         "definition": "Easy and not complicated.",
-        "search_phrase": "simple shapes",
-        "more_searches": [],
+        "search_phrase": "simple drawing",
+        "more_searches": [
+          "basic shapes"
+        ],
         "pixabay_image_ids": [
-          2438744,
-          304570,
-          147190,
-          2717442
-        ]
+          149897,
+          5428296,
+          1315027
+        ],
+        "hint_pictures": {
+          "simple drawing": [
+            149897,
+            5428296
+          ],
+          "basic shapes": [
+            1315027
+          ]
+        }
       }
     ]
   },
@@ -1713,17 +1912,14 @@
         "definition": "Only one.",
         "search_phrase": "number one",
         "more_searches": [
-          "one finger",
-          "single flower"
+          "one finger"
         ],
         "pixabay_image_ids": [
           38484,
           9251726,
           2024506,
           157937,
-          310854,
-          1952024,
-          7875159
+          310854
         ],
         "hint_pictures": {
           "number one": [
@@ -1734,10 +1930,6 @@
           "one finger": [
             157937,
             310854
-          ],
-          "single flower": [
-            1952024,
-            7875159
           ]
         }
       }
@@ -1822,13 +2014,18 @@
     "senses": [
       {
         "definition": "Certain; with no doubt.",
-        "search_phrase": "confident",
+        "search_phrase": "confident kid",
         "more_searches": [],
         "pixabay_image_ids": [
-          41891,
-          1424994,
-          8663329
-        ]
+          8752931,
+          8927266
+        ],
+        "hint_pictures": {
+          "confident kid": [
+            8752931,
+            8927266
+          ]
+        }
       }
     ]
   },
@@ -1946,22 +2143,14 @@
     "senses": [
       {
         "definition": "Not old.",
-        "search_phrase": "puppy",
+        "search_phrase": "toddler playing",
         "more_searches": [],
         "pixabay_image_ids": [
-          1417208,
-          3431913,
-          6987017,
-          7200102
-        ],
-        "hint_pictures": {
-          "puppy": [
-            1417208,
-            3431913,
-            6987017,
-            7200102
-          ]
-        }
+          818459,
+          1842293,
+          1560569,
+          1868683
+        ]
       }
     ]
   },
@@ -1972,14 +2161,26 @@
     "senses": [
       {
         "definition": "How old someone or something is.",
-        "search_phrase": "birthday candles",
-        "more_searches": [],
+        "search_phrase": "growing up",
+        "more_searches": [
+          "number birthday candle"
+        ],
         "pixabay_image_ids": [
-          1114056,
-          8435096,
-          8116621,
-          380178
-        ]
+          5674053,
+          2889015,
+          1287959,
+          675486
+        ],
+        "hint_pictures": {
+          "growing up": [
+            5674053,
+            2889015,
+            1287959
+          ],
+          "number birthday candle": [
+            675486
+          ]
+        }
       }
     ]
   },
@@ -1990,14 +2191,28 @@
     "senses": [
       {
         "definition": "The invisible gas around us that we breathe.",
-        "search_phrase": "blue sky",
-        "more_searches": [],
+        "search_phrase": "windy day",
+        "more_searches": [
+          "gentle breeze"
+        ],
         "pixabay_image_ids": [
-          7050884,
-          533541,
-          7158340,
-          49520
-        ]
+          5940755,
+          1696481,
+          1666816,
+          7278711,
+          546207
+        ],
+        "hint_pictures": {
+          "windy day": [
+            5940755,
+            1696481,
+            1666816
+          ],
+          "gentle breeze": [
+            7278711,
+            546207
+          ]
+        }
       }
     ]
   },
@@ -2043,16 +2258,18 @@
           "city map"
         ],
         "pixabay_image_ids": [
-          4458716,
-          4458712,
+          7355025,
+          7300196,
+          493710,
           525349,
           4320755,
           5137225
         ],
         "hint_pictures": {
           "playground area": [
-            4458716,
-            4458712
+            7355025,
+            7300196,
+            493710
           ],
           "city map": [
             525349,
@@ -2070,13 +2287,15 @@
     "senses": [
       {
         "definition": "Paintings, drawings, and other things people create.",
-        "search_phrase": "painting easel",
+        "search_phrase": "someone painting",
         "more_searches": [],
         "pixabay_image_ids": [
           10570434,
           2578454,
           5551390,
-          316440
+          9032881,
+          6680402,
+          4159435
         ]
       }
     ]
@@ -2131,14 +2350,22 @@
     "senses": [
       {
         "definition": "All of a person or animal, from head to feet.",
-        "search_phrase": "body diagram",
-        "more_searches": [],
+        "search_phrase": "body silhouette",
+        "more_searches": [
+          "body parts"
+        ],
         "pixabay_image_ids": [
-          254120,
-          254129,
-          2277447,
-          1859518
-        ]
+          2754269,
+          1234026
+        ],
+        "hint_pictures": {
+          "body silhouette": [
+            2754269
+          ],
+          "body parts": [
+            1234026
+          ]
+        }
       }
     ]
   },
@@ -2217,10 +2444,10 @@
         "search_phrase": "small shop owner",
         "more_searches": [],
         "pixabay_image_ids": [
-          8494322,
-          5467838,
-          8656653,
-          6217124
+          6217124,
+          9839408,
+          10376256,
+          9026265
         ]
       }
     ]
@@ -2273,7 +2500,7 @@
           "armchair"
         ],
         "pixabay_image_ids": [
-          1336497,
+          643246,
           1840011,
           815303,
           4075443
@@ -2350,10 +2577,10 @@
         "search_phrase": "college campus",
         "more_searches": [],
         "pixabay_image_ids": [
-          6027028,
-          4751778,
-          8259184,
-          5188610
+          2199757,
+          3861259,
+          4755069,
+          8259184
         ]
       }
     ]
@@ -2403,17 +2630,28 @@
         "definition": "A common animal that people keep as a pet.",
         "search_phrase": "dog",
         "more_searches": [
-          "cute puppy"
+          "cute puppy",
+          "dog running"
         ],
         "pixabay_image_ids": [
           8165447,
           6389277,
           1210559,
-          1903313
+          1903313,
+          32025,
+          8979141,
+          9437073,
+          9437072
         ],
         "hint_pictures": {
           "cute puppy": [
             1903313
+          ],
+          "dog running": [
+            32025,
+            8979141,
+            9437073,
+            9437072
           ]
         }
       }
@@ -2597,9 +2835,8 @@
         "search_phrase": "bare foot",
         "more_searches": [],
         "pixabay_image_ids": [
-          4746255,
-          9291939,
-          7114292,
+          2268333,
+          310736,
           5428252
         ]
       }
@@ -2613,13 +2850,23 @@
       {
         "definition": "A push or pull that makes something move.",
         "search_phrase": "pushing",
-        "more_searches": [],
+        "more_searches": [
+          "push"
+        ],
         "pixabay_image_ids": [
           649498,
           2831226,
           9802257,
           8798319
-        ]
+        ],
+        "hint_pictures": {
+          "push": [
+            649498,
+            2831226,
+            9802257,
+            8798319
+          ]
+        }
       }
     ]
   },
@@ -2652,7 +2899,6 @@
         "more_searches": [],
         "pixabay_image_ids": [
           1511866,
-          1744790,
           3467512,
           1080527
         ]
@@ -2669,7 +2915,6 @@
         "search_phrase": "girl portrait",
         "more_searches": [],
         "pixabay_image_ids": [
-          3316342,
           7370081,
           1293888,
           1297289
@@ -2745,8 +2990,7 @@
         "pixabay_image_ids": [
           159463,
           7278216,
-          1509956,
-          1867618
+          1509956
         ],
         "hint_pictures": {
           "straw hat": [
@@ -2818,20 +3062,22 @@
     "senses": [
       {
         "definition": "The place where you live.",
-        "search_phrase": "home sweet home",
+        "search_phrase": "house where you live",
         "more_searches": [
           "cozy home"
         ],
         "pixabay_image_ids": [
-          10478124,
+          1836070,
+          1964361,
+          2606818,
           8854280,
-          5946821,
           10441688
         ],
         "hint_pictures": {
-          "home sweet home": [
-            10478124,
-            5946821,
+          "house where you live": [
+            1836070,
+            1964361,
+            2606818,
             8854280
           ],
           "cozy home": [
@@ -2902,14 +3148,29 @@
     "senses": [
       {
         "definition": "An important topic or problem people talk about.",
-        "search_phrase": "meeting discussion",
-        "more_searches": [],
+        "search_phrase": "flat tire",
+        "more_searches": [
+          "leaking pipe",
+          "trash on the beach"
+        ],
         "pixabay_image_ids": [
-          5382501,
-          1453895,
-          594091,
-          6027028
-        ]
+          6660469,
+          5397633,
+          9770064,
+          4855507
+        ],
+        "hint_pictures": {
+          "flat tire": [
+            6660469,
+            5397633
+          ],
+          "leaking pipe": [
+            9770064
+          ],
+          "trash on the beach": [
+            4855507
+          ]
+        }
       }
     ]
   },
@@ -2978,7 +3239,6 @@
         "more_searches": [],
         "pixabay_image_ids": [
           2492011,
-          8442199,
           719066,
           8866848
         ]
@@ -3105,8 +3365,7 @@
         "pixabay_image_ids": [
           2636259,
           259303,
-          153398,
-          2442462
+          153398
         ]
       }
     ]
@@ -3265,8 +3524,7 @@
         "pixabay_image_ids": [
           1172463,
           1853667,
-          350376,
-          7286576
+          350376
         ]
       }
     ]
@@ -3456,8 +3714,7 @@
         "pixabay_image_ids": [
           613601,
           2604283,
-          933097,
-          2179204
+          933097
         ]
       }
     ]
@@ -3761,14 +4018,29 @@
     "senses": [
       {
         "definition": "Work done to help others, like in a restaurant.",
-        "search_phrase": "waiter serving food",
-        "more_searches": [],
+        "search_phrase": "restaurant service",
+        "more_searches": [
+          "customer service",
+          "car repair service"
+        ],
         "pixabay_image_ids": [
-          9437922,
           939434,
-          9342785,
-          4510141
-        ]
+          6118115,
+          10286123,
+          8214510
+        ],
+        "hint_pictures": {
+          "restaurant service": [
+            939434,
+            6118115
+          ],
+          "customer service": [
+            10286123
+          ],
+          "car repair service": [
+            8214510
+          ]
+        }
       }
     ]
   },
@@ -3809,14 +4081,24 @@
     "senses": [
       {
         "definition": "The left or right part of something.",
-        "search_phrase": "car side view",
-        "more_searches": [],
+        "search_phrase": "left side and right side",
+        "more_searches": [
+          "sign pointing to each side"
+        ],
         "pixabay_image_ids": [
-          49278,
-          146580,
-          150155,
-          406290
-        ]
+          2062055,
+          2062057,
+          4217681
+        ],
+        "hint_pictures": {
+          "left side and right side": [
+            2062055,
+            2062057
+          ],
+          "sign pointing to each side": [
+            4217681
+          ]
+        }
       }
     ]
   },
@@ -3832,8 +4114,7 @@
         "pixabay_image_ids": [
           4203628,
           2160539,
-          2841722,
-          2948634
+          2841722
         ]
       }
     ]
@@ -3885,7 +4166,6 @@
         "more_searches": [],
         "pixabay_image_ids": [
           10562972,
-          10271298,
           10113450,
           9597548
         ]
@@ -4003,13 +4283,30 @@
       {
         "definition": "The clear liquid in rivers, rain, and the sea.",
         "search_phrase": "glass of water",
-        "more_searches": [],
+        "more_searches": [
+          "ocean waves",
+          "lake"
+        ],
         "pixabay_image_ids": [
           2001912,
           2032980,
-          1532300,
-          2315559
-        ]
+          2315559,
+          3473335,
+          2297204
+        ],
+        "hint_pictures": {
+          "glass of water": [
+            2001912,
+            2032980,
+            2315559
+          ],
+          "ocean waves": [
+            3473335
+          ],
+          "lake": [
+            2297204
+          ]
+        }
       }
     ]
   },
@@ -4049,13 +4346,11 @@
     "senses": [
       {
         "definition": "Seven days in a row.",
-        "search_phrase": "weekly planner calendar",
+        "search_phrase": "days of the week",
         "more_searches": [],
         "pixabay_image_ids": [
-          5058722,
-          5058719,
-          5058720,
-          5058723
+          2758827,
+          2323612
         ]
       }
     ]
@@ -4071,9 +4366,9 @@
         "more_searches": [],
         "pixabay_image_ids": [
           8378634,
-          2359121,
           10514828,
-          787522
+          787522,
+          296525
         ]
       }
     ]
@@ -4121,14 +4416,28 @@
     "senses": [
       {
         "definition": "A period of 12 months.",
-        "search_phrase": "calendar pages",
-        "more_searches": [],
+        "search_phrase": "12 month calendar",
+        "more_searches": [
+          "new year number"
+        ],
         "pixabay_image_ids": [
-          2428560,
-          660670,
+          9489673,
           7544098,
-          1847346
-        ]
+          6940777,
+          8867131,
+          9167980
+        ],
+        "hint_pictures": {
+          "12 month calendar": [
+            9489673,
+            7544098,
+            6940777
+          ],
+          "new year number": [
+            8867131,
+            9167980
+          ]
+        }
       }
     ]
   },
@@ -4161,7 +4470,6 @@
         "more_searches": [],
         "pixabay_image_ids": [
           8806323,
-          2026160,
           651318,
           2439933
         ]
@@ -4245,14 +4553,24 @@
     "senses": [
       {
         "definition": "To stay away from something.",
-        "search_phrase": "umbrella in rain",
-        "more_searches": [],
+        "search_phrase": "detour sign",
+        "more_searches": [
+          "saying no"
+        ],
         "pixabay_image_ids": [
-          5709418,
-          6233868,
-          10112984,
-          10490770
-        ]
+          44163,
+          5274077,
+          10562748
+        ],
+        "hint_pictures": {
+          "detour sign": [
+            44163,
+            5274077
+          ],
+          "saying no": [
+            10562748
+          ]
+        }
       }
     ]
   },
@@ -4281,14 +4599,27 @@
     "senses": [
       {
         "definition": "To start to be something.",
-        "search_phrase": "caterpillar butterfly",
-        "more_searches": [],
+        "search_phrase": "butterflies leaving cocoons",
+        "more_searches": [
+          "tadpole becoming a frog",
+          "child becoming an adult"
+        ],
         "pixabay_image_ids": [
-          158822,
-          5658110,
-          156957,
-          36249
-        ]
+          591554,
+          41639,
+          5674053
+        ],
+        "hint_pictures": {
+          "butterflies leaving cocoons": [
+            591554
+          ],
+          "tadpole becoming a frog": [
+            41639
+          ],
+          "child becoming an adult": [
+            5674053
+          ]
+        }
       }
     ]
   },
@@ -4373,13 +4704,31 @@
       {
         "definition": "To put parts together to make something.",
         "search_phrase": "building blocks",
-        "more_searches": [],
+        "more_searches": [
+          "house construction"
+        ],
         "pixabay_image_ids": [
           3388163,
           4380054,
           297773,
-          4338371
-        ]
+          4338371,
+          1407462,
+          5170548,
+          8574908
+        ],
+        "hint_pictures": {
+          "building blocks": [
+            3388163,
+            4380054,
+            297773,
+            4338371
+          ],
+          "house construction": [
+            1407462,
+            5170548,
+            8574908
+          ]
+        }
       }
     ]
   },
@@ -4420,7 +4769,6 @@
         "search_phrase": "choice options",
         "more_searches": [],
         "pixabay_image_ids": [
-          1613314,
           973992,
           1697537,
           1013995
@@ -4440,7 +4788,6 @@
         "pixabay_image_ids": [
           1013742,
           1013705,
-          1013706,
           8940713,
           10401779
         ]
@@ -4454,14 +4801,22 @@
     "senses": [
       {
         "definition": "To move toward someone or a place.",
-        "search_phrase": "dog running",
-        "more_searches": [],
+        "search_phrase": "running toward someone",
+        "more_searches": [
+          "come in sign"
+        ],
         "pixabay_image_ids": [
-          32025,
-          8979141,
-          9437073,
-          9437072
-        ]
+          1740311,
+          989165
+        ],
+        "hint_pictures": {
+          "running toward someone": [
+            1740311
+          ],
+          "come in sign": [
+            989165
+          ]
+        }
       }
     ]
   },
@@ -4593,13 +4948,27 @@
     "senses": [
       {
         "definition": "To need someone or something.",
-        "search_phrase": "trust",
-        "more_searches": [],
+        "search_phrase": "baby fed by a parent",
+        "more_searches": [
+          "plant needs water",
+          "helping someone climb"
+        ],
         "pixabay_image_ids": [
-          312343,
-          5783064,
+          2423896,
+          10219997,
           10564287
-        ]
+        ],
+        "hint_pictures": {
+          "baby fed by a parent": [
+            2423896
+          ],
+          "plant needs water": [
+            10219997
+          ],
+          "helping someone climb": [
+            10564287
+          ]
+        }
       }
     ]
   },
@@ -4651,8 +5020,7 @@
         "pixabay_image_ids": [
           7721486,
           7476556,
-          2990424,
-          7476567
+          2990424
         ]
       }
     ]
@@ -4664,14 +5032,29 @@
     "senses": [
       {
         "definition": "To carry out an action.",
-        "search_phrase": "person doing chores",
-        "more_searches": [],
+        "search_phrase": "doing homework",
+        "more_searches": [
+          "doing a puzzle",
+          "doing chores"
+        ],
         "pixabay_image_ids": [
-          8175613,
+          1844435,
+          1976725,
           2848310,
-          162212,
           3614744
-        ]
+        ],
+        "hint_pictures": {
+          "doing homework": [
+            1844435
+          ],
+          "doing a puzzle": [
+            1976725
+          ],
+          "doing chores": [
+            2848310,
+            3614744
+          ]
+        }
       }
     ]
   },
@@ -4682,13 +5065,13 @@
     "senses": [
       {
         "definition": "To control a car or other vehicle.",
-        "search_phrase": "driving a car",
+        "search_phrase": "driving a car or bus",
         "more_searches": [],
         "pixabay_image_ids": [
           10153221,
-          158795,
-          8273345,
-          158548
+          1866521,
+          3092580,
+          7243436
         ]
       }
     ]
@@ -4718,12 +5101,12 @@
     "senses": [
       {
         "definition": "To live through something.",
-        "search_phrase": "adventure",
+        "search_phrase": "experienced worker",
         "more_searches": [],
         "pixabay_image_ids": [
-          4363073,
-          7628303,
-          7965543
+          2337835,
+          1866533,
+          10052168
         ]
       }
     ]
@@ -4859,9 +5242,7 @@
         "more_searches": [],
         "pixabay_image_ids": [
           3200050,
-          3176449,
-          1614530,
-          2163345
+          3176449
         ]
       }
     ]
@@ -4892,13 +5273,25 @@
       {
         "definition": "To move from one place to another.",
         "search_phrase": "green traffic light",
-        "more_searches": [],
+        "more_searches": [
+          "walking to school"
+        ],
         "pixabay_image_ids": [
           7345974,
           149580,
           9799233,
           9799245
-        ]
+        ],
+        "hint_pictures": {
+          "green traffic light": [
+            7345974,
+            149580
+          ],
+          "walking to school": [
+            9799233,
+            9799245
+          ]
+        }
       }
     ]
   },
@@ -4979,13 +5372,31 @@
     "senses": [
       {
         "definition": "To make something easier for someone.",
-        "search_phrase": "helping hand",
-        "more_searches": [],
+        "search_phrase": "helping with homework",
+        "more_searches": [
+          "helping someone walk",
+          "helping hand"
+        ],
         "pixabay_image_ids": [
-          8731277,
+          9781028,
+          9582527,
+          9368472,
           3754844,
           9541421
-        ]
+        ],
+        "hint_pictures": {
+          "helping with homework": [
+            9781028
+          ],
+          "helping someone walk": [
+            9582527,
+            9368472
+          ],
+          "helping hand": [
+            3754844,
+            9541421
+          ]
+        }
       }
     ]
   },
@@ -5069,12 +5480,32 @@
       {
         "definition": "To include someone or something as a part.",
         "search_phrase": "teamwork",
-        "more_searches": [],
+        "more_searches": [
+          "rowing together",
+          "building a wall together",
+          "planting together"
+        ],
         "pixabay_image_ids": [
-          5193383,
-          5963678,
-          7804129
-        ]
+          7804129,
+          3329287,
+          9991861
+        ],
+        "hint_pictures": {
+          "teamwork": [
+            7804129,
+            3329287,
+            9991861
+          ],
+          "rowing together": [
+            7804129
+          ],
+          "building a wall together": [
+            3329287
+          ],
+          "planting together": [
+            9991861
+          ]
+        }
       }
     ]
   },
@@ -5216,15 +5647,14 @@
         "definition": "To not win.",
         "search_phrase": "second place",
         "more_searches": [
-          "sad loser"
+          "losing first place"
         ],
         "pixabay_image_ids": [
           1060918,
           2934884,
           1622529,
           6615195,
-          5674028,
-          6168626
+          5674028
         ],
         "hint_pictures": {
           "second place": [
@@ -5233,9 +5663,8 @@
             1622529,
             6615195
           ],
-          "sad loser": [
-            5674028,
-            6168626
+          "losing first place": [
+            5674028
           ]
         }
       }
@@ -5361,8 +5790,7 @@
         "pixabay_image_ids": [
           312093,
           39984,
-          4510149,
-          1958283
+          4510149
         ]
       }
     ]
@@ -5756,9 +6184,8 @@
         "search_phrase": "person standing",
         "more_searches": [],
         "pixabay_image_ids": [
-          2026863,
-          10587006,
-          159455,
+          3101953,
+          2026669,
           152572
         ]
       }
@@ -5827,7 +6254,6 @@
         "search_phrase": "friendship support",
         "more_searches": [],
         "pixabay_image_ids": [
-          7808776,
           7913460,
           7755902,
           2643652
@@ -5842,14 +6268,28 @@
     "senses": [
       {
         "definition": "To pick something up or carry it away.",
-        "search_phrase": "taking keys",
-        "more_searches": [],
+        "search_phrase": "picking something up",
+        "more_searches": [
+          "taking keys"
+        ],
         "pixabay_image_ids": [
-          2374435,
-          7642248,
-          9104181,
-          1317391
-        ]
+          1293328,
+          7878602,
+          8845806,
+          1317391,
+          9104181
+        ],
+        "hint_pictures": {
+          "picking something up": [
+            1293328,
+            7878602,
+            8845806
+          ],
+          "taking keys": [
+            1317391,
+            9104181
+          ]
+        }
       }
     ]
   },
@@ -5865,8 +6305,7 @@
         "pixabay_image_ids": [
           1082897,
           4187953,
-          9547655,
-          2645772
+          9547655
         ]
       }
     ]
@@ -5878,12 +6317,22 @@
     "senses": [
       {
         "definition": "To say something to someone.",
-        "search_phrase": "grandmother telling story",
-        "more_searches": [],
+        "search_phrase": "telling a friend",
+        "more_searches": [
+          "teacher telling the class"
+        ],
         "pixabay_image_ids": [
-          7427525,
-          6832792
-        ]
+          8727966,
+          5247428
+        ],
+        "hint_pictures": {
+          "telling a friend": [
+            8727966
+          ],
+          "teacher telling the class": [
+            5247428
+          ]
+        }
       }
     ]
   },

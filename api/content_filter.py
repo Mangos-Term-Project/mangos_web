@@ -46,7 +46,8 @@ BLOCKED_WORDS = {
     "horror", "scary", "creepy", "zombie", "zombies", "monster", "demon", "devil", "satan",
     "evil", "ghost", "halloween", "death", "grave", "coffin", "suicide", "war crime", "terror", "terrorist",
     # sad family themes that upset young learners ("dad and kids" showed a divorce picture)
-    "divorce", "divorced", "divorcing", "riot", "riots", "rioting",
+    "divorce", "divorced", "divorcing", "riot", "riots", "rioting", "mourning", "mourn", "mourner", "mourners", "mourns", "mourned",
+    "violence", "violent", "abuse", "abused", "abuser", "abusive", "bruise", "bruised", "bruises", "victim", "victims", "grief", "grieving", "funeral", "funerals", "despair", "rage", "raging", "enraged",
     # weapons and destruction that slipped through for "war", "soldier" and "fighting for war"
     # ("riffles" is a common misspelling in Pixabay tags; "tank" is left out because of "fish tank")
     "rifles", "riffle", "riffles", "firearm", "firearms", "ammunition", "bullet", "bullets", "grenade",
@@ -66,11 +67,13 @@ BLOCKED_WORDS = {
 
 # Misspellings one typo away from these words are blocked too ("fcuk", "biitch", "cnut"):
 # one letter changed, added or missing, or two neighbouring letters swapped.
-TYPO_CHECKED_WORDS = {"fuck", "fucker", "fucking", "shit", "shitty", "bitch", "bitches", "cunt", "slut", "whore", "dick", "pussy", "asshole", "nigger", "nigga", "faggot", "porn", "boobs", "penis", "dildo"}
+TYPO_CHECKED_WORDS = {"fuck", "fucker", "fucking", "shit", "shitty", "bitch", "bitches", "cunt", "slut", "whore", "dick", "pussy", "asshole", "nigger", "nigga", "faggot", "porn", "boobs", "penis", "dildo", "violence", "abuse", "mourning"}
 # Real English words one typo away from those, which must stay searchable (duck, pitch, aunt...).
 # Generated from a public English word list (github.com/dwyl/english-words), minus rude entries.
 # Re-check this list when adding to TYPO_CHECKED_WORDS.
 REAL_WORDS_NEAR_BLOCKED = {
+    "morning", "mornings",  # one letter from "mourning"
+    "violet", "violets", "amuse", "amused", "brief", "cruise", "cruises", "abase", "amuses",  # one letter from blocked words
     "niger",  # the country (place names are not in the word list)
     "aitch", "aitches", "aunt", "batch", "batches", "bick", "bigger", "bilch", "birch", "birches", "bitched",
     "blobs", "bobs", "booby", "books", "booms", "boons", "boors", "boos", "boots", "born", "botch", "botches",
