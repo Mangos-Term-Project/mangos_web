@@ -311,7 +311,7 @@
   },
   {
     "word_id": "e3fbbc6c-e988-415d-9c0c-25851e258b59",
-    "word": "deep",
+    "word": "Deep",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -329,7 +329,7 @@
   },
   {
     "word_id": "85a3d325-8cb5-4dd9-94f5-da95547ce577",
-    "word": "different",
+    "word": "Different",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -365,7 +365,7 @@
   },
   {
     "word_id": "a29a6463-f82f-42fd-a0ff-240e402a50ac",
-    "word": "early",
+    "word": "Early",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -455,7 +455,7 @@
   },
   {
     "word_id": "a040808b-47a0-4dae-bea7-ce654bc1b5bc",
-    "word": "few",
+    "word": "Few",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -509,7 +509,7 @@
   },
   {
     "word_id": "d1c2e9e0-54a4-4d1a-8d04-75b225e8ed60",
-    "word": "flat",
+    "word": "Flat",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1004,7 +1004,7 @@
   },
   {
     "word_id": "322ed776-3c0f-47bc-9f33-4e92ccc816b9",
-    "word": "little",
+    "word": "Little",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1057,7 +1057,7 @@
   },
   {
     "word_id": "7ed7fa20-e54f-4bd1-b1bb-2ebaaba04e59",
-    "word": "low",
+    "word": "Low",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1139,7 +1139,7 @@
   },
   {
     "word_id": "66af17b5-a6fa-4fa8-9f1e-88df34616c4f",
-    "word": "narrow",
+    "word": "Narrow",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1267,7 +1267,7 @@
   },
   {
     "word_id": "235d9179-9095-4158-9f01-bc925f4f46cd",
-    "word": "physical",
+    "word": "Physical",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1444,7 +1444,7 @@
   },
   {
     "word_id": "d6c382f9-ce0d-494e-a4fd-f406a0792f41",
-    "word": "right",
+    "word": "Right",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1495,7 +1495,7 @@
   },
   {
     "word_id": "c04a50ea-30f1-4cc4-a2d8-9951cdfc1eb5",
-    "word": "same",
+    "word": "Same",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1571,7 +1571,7 @@
   },
   {
     "word_id": "5987efc9-1a59-4129-aa61-edba899a0900",
-    "word": "simple",
+    "word": "Simple",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1589,7 +1589,7 @@
   },
   {
     "word_id": "3dd3ebaf-8313-4616-8fb0-e3fe4d4d8d51",
-    "word": "single",
+    "word": "Single",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1649,7 +1649,7 @@
   },
   {
     "word_id": "fd8fe296-b03a-4ae6-bcb3-18b3ef95a84f",
-    "word": "special",
+    "word": "Special",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1720,7 +1720,7 @@
   },
   {
     "word_id": "b8a9854f-3794-48f6-b26d-c661065506a6",
-    "word": "useful",
+    "word": "Useful",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1756,7 +1756,7 @@
   },
   {
     "word_id": "62885016-1a59-453d-8f56-eab3b6592eac",
-    "word": "whole",
+    "word": "Whole",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1774,7 +1774,7 @@
   },
   {
     "word_id": "c9a23275-50d8-47a4-b689-b0113aa16f38",
-    "word": "wide",
+    "word": "Wide",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1792,7 +1792,7 @@
   },
   {
     "word_id": "a3ddff45-45b6-49d2-ade1-75e514d5a38f",
-    "word": "wrong",
+    "word": "Wrong",
     "part_of_speech": "adjective",
     "senses": [
       {
@@ -1828,7 +1828,7 @@
   },
   {
     "word_id": "d4789d4d-6a65-416b-8bfc-befaf064df7a",
-    "word": "age",
+    "word": "Age",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -1846,7 +1846,7 @@
   },
   {
     "word_id": "a096d17a-7e55-4a5b-9e3b-282f3ddbc4a0",
-    "word": "air",
+    "word": "Air",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -1884,7 +1884,7 @@
   },
   {
     "word_id": "b0b935e8-a8eb-4155-abee-210fa3ac2aa2",
-    "word": "area",
+    "word": "Area",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -2071,7 +2071,7 @@
   },
   {
     "word_id": "6839c7a2-06a1-4b24-a8a5-171d9cacc6c6",
-    "word": "case",
+    "word": "Case",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -2273,7 +2273,7 @@
   },
   {
     "word_id": "7ed2c234-e561-4ec0-8eeb-e977e76cd4e0",
-    "word": "end",
+    "word": "End",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -2356,7 +2356,7 @@
           1294906,
           149865,
           5093047,
-          2022689
+          3765979
         ]
       }
     ]
@@ -2622,7 +2622,7 @@
   },
   {
     "word_id": "d25e6a34-e315-4e6e-9011-62ac54b2c45e",
-    "word": "hour",
+    "word": "Hour",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -2730,7 +2730,7 @@
   },
   {
     "word_id": "ce651456-4658-4e1f-b32b-36ff5a8372f4",
-    "word": "kind",
+    "word": "Kind",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -2766,7 +2766,7 @@
   },
   {
     "word_id": "14a4afee-4c8f-4bdc-bebe-65f31187785a",
-    "word": "level",
+    "word": "Level",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -2874,7 +2874,7 @@
   },
   {
     "word_id": "46eb3a06-608e-45a3-bc4b-385bb642fc73",
-    "word": "minute",
+    "word": "Minute",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -2928,7 +2928,7 @@
   },
   {
     "word_id": "db609c5f-5399-402b-a723-f303ddf656a1",
-    "word": "morning",
+    "word": "Morning",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -3054,7 +3054,7 @@
   },
   {
     "word_id": "acbbbbd2-a796-40c2-bebf-3e57cdef2deb",
-    "word": "office",
+    "word": "Office",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -3146,7 +3146,7 @@
   },
   {
     "word_id": "88213332-0747-4f14-8605-03d948a411cb",
-    "word": "part",
+    "word": "Part",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -3236,7 +3236,7 @@
   },
   {
     "word_id": "ba585b5c-a5e5-437d-8b4e-d91c043f97be",
-    "word": "point",
+    "word": "Point",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -3502,7 +3502,7 @@
   },
   {
     "word_id": "7c64b37f-5a56-4487-aea3-fe99a9d39d40",
-    "word": "side",
+    "word": "Side",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -3628,7 +3628,7 @@
   },
   {
     "word_id": "90d611e0-a272-46ad-90da-e60aa442fd9a",
-    "word": "thing",
+    "word": "Thing",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -3702,7 +3702,7 @@
   },
   {
     "word_id": "ac82c2ba-8ae3-4501-974c-8ac9730d4a00",
-    "word": "way",
+    "word": "Way",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -3767,7 +3767,7 @@
   },
   {
     "word_id": "b76f8a1c-f88f-456f-9f6a-52df477ee91f",
-    "word": "word",
+    "word": "Word",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -3785,7 +3785,7 @@
   },
   {
     "word_id": "d5032bff-5aa5-4c30-b8d0-12d52e3eae03",
-    "word": "world",
+    "word": "World",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -3803,7 +3803,7 @@
   },
   {
     "word_id": "4b1327a4-f763-4a7e-8301-672eff665937",
-    "word": "year",
+    "word": "Year",
     "part_of_speech": "noun",
     "senses": [
       {
@@ -3839,7 +3839,7 @@
   },
   {
     "word_id": "651944fa-1e40-497e-8b67-bfadfcedd19c",
-    "word": "add",
+    "word": "Add",
     "part_of_speech": "verb",
     "senses": [
       {
@@ -4258,7 +4258,7 @@
   },
   {
     "word_id": "4641704b-1ce2-4c69-be5c-e606f197fae7",
-    "word": "discover",
+    "word": "Discover",
     "part_of_speech": "verb",
     "senses": [
       {
@@ -4365,7 +4365,7 @@
   },
   {
     "word_id": "c1f6f25c-39d0-4e10-bd83-db105ad84a3b",
-    "word": "explain",
+    "word": "Explain",
     "part_of_speech": "verb",
     "senses": [
       {
@@ -4453,7 +4453,7 @@
   },
   {
     "word_id": "b4118d6a-dc0d-4ca3-a3bf-20c33be240bf",
-    "word": "follow",
+    "word": "Follow",
     "part_of_speech": "verb",
     "senses": [
       {
@@ -4578,7 +4578,7 @@
   },
   {
     "word_id": "147f3ef0-55c1-4030-99f5-ddb4cde45a2a",
-    "word": "hear",
+    "word": "Hear",
     "part_of_speech": "verb",
     "senses": [
       {
@@ -4718,7 +4718,7 @@
   },
   {
     "word_id": "c786615d-0ad2-4d58-80a1-c9c07edb32ae",
-    "word": "learn",
+    "word": "Learn",
     "part_of_speech": "verb",
     "senses": [
       {
@@ -4854,7 +4854,7 @@
   },
   {
     "word_id": "f12c2513-425a-4745-ba31-e9b7594b759f",
-    "word": "make",
+    "word": "Make",
     "part_of_speech": "verb",
     "senses": [
       {
@@ -4962,7 +4962,7 @@
   },
   {
     "word_id": "7e7aa970-ca7c-4e8b-89d8-a4dd0b3e61e9",
-    "word": "offer",
+    "word": "Offer",
     "part_of_speech": "verb",
     "senses": [
       {
@@ -5240,7 +5240,7 @@
   },
   {
     "word_id": "4261c73e-9247-4d5a-be4c-502e7b1ab974",
-    "word": "serve",
+    "word": "Serve",
     "part_of_speech": "verb",
     "senses": [
       {
@@ -5276,7 +5276,7 @@
   },
   {
     "word_id": "9c3c5026-5431-4e53-b4aa-0d26b4775e1f",
-    "word": "show",
+    "word": "Show",
     "part_of_speech": "verb",
     "senses": [
       {
@@ -5327,7 +5327,7 @@
   },
   {
     "word_id": "2d14a0c0-8b3d-4cd2-82de-fb4d7e8153b5",
-    "word": "start",
+    "word": "Start",
     "part_of_speech": "verb",
     "senses": [
       {
@@ -5487,7 +5487,7 @@
   },
   {
     "word_id": "e1e13baf-c78f-4835-b60c-e843f30fd756",
-    "word": "turn",
+    "word": "Turn",
     "part_of_speech": "verb",
     "senses": [
       {
