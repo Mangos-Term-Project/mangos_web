@@ -382,9 +382,11 @@ SOLDIER_WORDS = {"soldier", "soldiers", "army", "armies", "military", "troops", 
 # "shot": a wasp, an ocean, an underwater swimmer, a bird ("macro/underwater/bird shot")
 # and an espresso shot: real uses of the word, but confusing for beginners.
 # "kitchen": a lemon pattern and a plain white cup.
+# "rules": a blank sheet of lined paper.
 HIDDEN_FOR_SEARCH = {
     "shot": {5595906, 8341156, 1854203, 10573046, 3759024},
     "kitchen": {6712130, 5063295},
+    "rules": {2500942},  # a blank sheet of lined paper
 }
 
 # Pictures never shown in any search, by Pixabay ID: rude words written in the
@@ -393,6 +395,31 @@ HIDDEN_FOR_SEARCH = {
 # 310675: a rifle crossed with an arrow ("archery"; tagged only "arrow, silhouette, archery").
 # 613708: a fantasy archer in a revealing outfit ("archery").
 HIDDEN_EVERYWHERE = {6759667, 310675, 613708}
+
+
+# Checked pictures shown first for a search that is not a vocabulary word, by Pixabay ID.
+# "shooting": archery (a girl at an archery range, two targets with arrows); Pixabay's
+# own results for it are shooting stars, cameras and basketball.
+FIRST_FOR_SEARCH = {
+    "shooting": [2721785, 472932, 2886223],
+    "rules": [3772063, 1622517],  # "Follow the Rules!" chalkboard, a checklist on a clipboard
+}
+
+
+def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[str, Any]:
+    first = []
+    for image_id in FIRST_FOR_SEARCH.get(query, []):
+        try:
+            image = fetch_image_by_id(image_id, key)
+        except ImageSearchError:
+            continue  # the open results below still show
+        if image:
+            first.append(image)
+    if not first:
+        return result
+    ids = {image["id"] for image in first}
+    rest = [image for image in result.get("images", []) if image.get("id") not in ids]
+    return result | {"images": (first + rest)[:12]}
 
 
 def without_hidden(result: dict[str, Any], query: str) -> dict[str, Any]:
@@ -447,8 +474,8 @@ def search_images(
             query = senses[0]["search_phrase"]
             if image_type == "all" and word_row["part_of_speech"] != "noun":
                 image_type = "illustration"
-    # v7: more blocked words (content_filter.py). Bump when the filter changes.
-    cache_key = f"mangos:images:v7:{image_type}:{hash_token(query)}"
+    # v9: FIRST_FOR_SEARCH for rules. Bump when the filter or FIRST_FOR_SEARCH changes.
+    cache_key = f"mangos:images:v9:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
@@ -462,6 +489,7 @@ def search_images(
             result = fetch_images(query, key, image_type)
         except ImageSearchError as error:
             raise HTTPException(status_code=error.status, detail=error.message) from None
+        result = with_first_pictures(result, query, key)
         store.set(cache_key, json.dumps(result), ex=86400)
         return without_hidden(result, query) | searched
 
@@ -474,7 +502,7 @@ def picked_pictures(
 ) -> dict[str, Any]:
     """Fetch curated pictures stored on a drawable word row."""
     # Bump the version when words.json pictures change, so learners do not see old picks for 24 hours.
-    cache_key = f"mangos:images:picked:v13:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
+    cache_key = f"mangos:images:picked:v17:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
     with get_session_store("load picked pictures") as store:
         cached = store.get(cache_key)
         if cached:
