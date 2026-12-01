@@ -434,6 +434,9 @@ for _search in ONLY_FIRST_FOR_SEARCH:
 # first, instead of close-ups of hands.
 FIRST_FOR_SEARCH["family"] = [1299084, 5033990, 1082921]
 FIRST_FOR_SEARCH["parents"] = [9050396, 6475821, 10156021, 6398107]
+# "repeat": arrows going round in a cycle first; Pixabay's own results are mostly repeating
+# wallpaper patterns, so only four of those follow.
+FIRST_FOR_SEARCH["repeat"] = [150123, 1968246, 6568981, 7098828, 2019530, 8729280, 2935463, 151635]
 
 
 def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[str, Any]:
@@ -512,8 +515,8 @@ def search_images(
         for word_row in get_word_rows_by_phrase(query):
             if any(sense.get("pixabay_image_ids") for sense in word_row["senses"] or []):
                 return picked_pictures(word_row["word"].casefold(), key, word_row=word_row) | searched
-    # v11: family, parents, dad with kids only. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v11:{image_type}:{hash_token(query)}"
+    # v12: repeat. Bump when the filter or FIRST_FOR_SEARCH changes.
+    cache_key = f"mangos:images:v12:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
