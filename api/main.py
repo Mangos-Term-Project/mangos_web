@@ -390,7 +390,9 @@ HIDDEN_FOR_SEARCH = {
 # Pictures never shown in any search, by Pixabay ID: rude words written in the
 # picture itself, which the tag filter cannot see.
 # 6759667: a street sign with a swear word on it (tagged only "road sign, sign...").
-HIDDEN_EVERYWHERE = {6759667}
+# 310675: a rifle crossed with an arrow ("archery"; tagged only "arrow, silhouette, archery").
+# 613708: a fantasy archer in a revealing outfit ("archery").
+HIDDEN_EVERYWHERE = {6759667, 310675, 613708}
 
 
 def without_hidden(result: dict[str, Any], query: str) -> dict[str, Any]:
