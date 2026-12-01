@@ -4169,13 +4169,23 @@
     "senses": [
       {
         "definition": "To keep doing something.",
-        "search_phrase": "road ahead",
-        "more_searches": [],
+        "search_phrase": "keep on walking",
+        "more_searches": [
+          "road ahead",
+          "running on a treadmill",
+          "dominoes falling",
+          "to be continued",
+          "repeat arrows"
+        ],
         "pixabay_image_ids": [
-          160708,
-          145154,
-          6725,
-          24115
+          4400871,
+          455338,
+          7942311,
+          10399093,
+          8545861,
+          21176,
+          812231,
+          150123
         ]
       }
     ]
