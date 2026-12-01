@@ -5577,13 +5577,15 @@
     "senses": [
       {
         "definition": "To wish for something.",
-        "search_phrase": "child wishing",
-        "more_searches": [],
+        "search_phrase": "dog wants a treat",
+        "more_searches": [
+          "looking in a shop window"
+        ],
         "pixabay_image_ids": [
-          8439922,
-          9028195,
-          8956294,
-          7303553
+          7142831,
+          1196642,
+          6255517,
+          1135607
         ]
       }
     ]
