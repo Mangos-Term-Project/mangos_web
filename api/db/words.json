@@ -4004,10 +4004,12 @@
       {
         "definition": "To separate something into pieces.",
         "search_phrase": "broken glass",
-        "more_searches": [],
+        "more_searches": [
+          "broken pencil"
+        ],
         "pixabay_image_ids": [
           4020981,
-          9356333,
+          4345478,
           8929622
         ]
       }
