@@ -447,6 +447,9 @@ TOTAL_FOR_SEARCH = {"cycle": 8}
 # unrelated word art, so it shows the checked "fine" pictures on their own.
 FIRST_FOR_SEARCH["acceptable"] = [1468680, 8572773, 6781191, 307289, 1299636]
 ONLY_FIRST_FOR_SEARCH.add("acceptable")
+# "negative": Pixabay shows film negatives. Minus signs, then sad and upset faces.
+FIRST_FOR_SEARCH["negative"] = [24843, 151678, 1428080, 9389326, 440352]
+ONLY_FIRST_FOR_SEARCH.add("negative")
 
 
 def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[str, Any]:
@@ -478,18 +481,27 @@ def singular_of(word: str) -> str | None:
     return None
 
 
-def only_this_hint(picked: dict[str, Any], word_row: dict[str, Any], hint: str) -> dict[str, Any]:
-    """A hint's own pictures, when the word lists them in "hint_pictures" (e.g. result's
-    "crossing the finish line" shows the runner). The word itself still shows every picture."""
+def hint_pictures_of(word_row: dict[str, Any], hint: str) -> tuple[int, list[int]] | None:
+    """(meaning number, picture IDs) when a meaning lists this hint in "hint_pictures"."""
     for sense_index, sense in enumerate(word_row["senses"] or []):
         ids = {k.casefold(): v for k, v in (sense.get("hint_pictures") or {}).items()}.get(hint)
         if ids:
-            by_id = {image["id"]: image for image in picked.get("images", [])}
-            images = [by_id[i] for i in ids if i in by_id]
-            if images:
-                group = next((g for g in picked.get("groups", []) if g.get("sense") == sense_index),
-                             {"part": word_row["part_of_speech"], "sense": sense_index})
-                return picked | {"images": images, "groups": [group | {"images": images}]}
+            return sense_index, ids
+    return None
+
+
+def only_this_hint(picked: dict[str, Any], word_row: dict[str, Any], hint: str) -> dict[str, Any]:
+    """A hint's own pictures, when the word lists them in "hint_pictures" (e.g. result's
+    "crossing the finish line" shows the runner). The word itself still shows every picture."""
+    found = hint_pictures_of(word_row, hint)
+    if found:
+        sense_index, ids = found
+        by_id = {image["id"]: image for image in picked.get("images", [])}
+        images = [by_id[i] for i in ids if i in by_id]
+        if images:
+            group = next((g for g in picked.get("groups", []) if g.get("sense") == sense_index),
+                         {"part": word_row["part_of_speech"], "sense": sense_index})
+            return picked | {"images": images, "groups": [group | {"images": images}]}
     return picked
 
 
@@ -550,15 +562,18 @@ def search_images(
             query = senses[0]["search_phrase"]
             if image_type == "all" and word_row["part_of_speech"] != "noun":
                 image_type = "illustration"
-    elif " " in query:
+    else:
         # A suggested search typed in ("dad holding a baby") shows that word's hand-picked pictures.
-        # Only phrases: single words such as "basketball" (a hint for the color orange) search normally.
+        # A one-word hint ("scoreboard") does too when the word lists that hint's own pictures;
+        # other single words search normally.
         for word_row in get_word_rows_by_phrase(query):
+            if " " not in query and not hint_pictures_of(word_row, query):
+                continue
             if any(sense.get("pixabay_image_ids") for sense in word_row["senses"] or []):
                 picked = picked_pictures(word_row["word"].casefold(), key, word_row=word_row)
                 return only_this_hint(picked, word_row, query) | searched
-    # v14: acceptable. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v14:{image_type}:{hash_token(query)}"
+    # v15: negative. Bump when the filter or FIRST_FOR_SEARCH changes.
+    cache_key = f"mangos:images:v15:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
