@@ -83,7 +83,7 @@ its suggested searches, or its pictures:
 1. Edit `api/db/words.json` in a branch. Check every new picture by eye: tags
    alone miss weapons (a guard's rifle) and misspellings ("riffles").
 2. Run `python api/db/setup_local.py` and check the word on the local Draw page.
-3. Open a pull request. Bump the `picked:v20` cache version in `main.py` when
+3. Open a pull request. Bump the `picked:v21` cache version in `main.py` when
    pictures change, so learners do not see the old ones for 24 hours.
 4. After the pull request is merged, someone with the Supabase `DATABASE_URL`
    updates the live database from the file:

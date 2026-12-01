@@ -46,7 +46,7 @@ BLOCKED_WORDS = {
     "horror", "scary", "creepy", "zombie", "zombies", "monster", "demon", "devil", "satan",
     "evil", "ghost", "halloween", "death", "grave", "coffin", "suicide", "war crime", "terror", "terrorist",
     # sad family themes that upset young learners ("dad and kids" showed a divorce picture)
-    "divorce", "divorced", "divorcing",
+    "divorce", "divorced", "divorcing", "riot", "riots", "rioting",
     # weapons and destruction that slipped through for "war", "soldier" and "fighting for war"
     # ("riffles" is a common misspelling in Pixabay tags; "tank" is left out because of "fish tank")
     "rifles", "riffle", "riffles", "firearm", "firearms", "ammunition", "bullet", "bullets", "grenade",

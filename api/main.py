@@ -437,6 +437,12 @@ FIRST_FOR_SEARCH["parents"] = [9050396, 6475821, 10156021, 6398107]
 # "repeat": arrows going round in a cycle first; Pixabay's own results are mostly repeating
 # wallpaper patterns, so only four of those follow.
 FIRST_FOR_SEARCH["repeat"] = [150123, 1968246, 6568981, 7098828, 2019530, 8729280, 2935463, 151635]
+# "cycle": tricycles and unicycles (Pixabay shows only bicycles), and arrows going round,
+# before the bicycle results.
+FIRST_FOR_SEARCH["cycle"] = [8362684, 5132234, 9199030, 2677579, 150123, 7098828]
+# How many pictures in total for a search, when fewer than 12 should follow the checked ones.
+# "cycle": the six above and only two of Pixabay's bicycles.
+TOTAL_FOR_SEARCH = {"cycle": 8}
 
 
 def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[str, Any]:
@@ -454,7 +460,7 @@ def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[st
         return result | {"images": first}
     ids = {image["id"] for image in first}
     rest = [image for image in result.get("images", []) if image.get("id") not in ids]
-    return result | {"images": (first + rest)[:12]}
+    return result | {"images": (first + rest)[:TOTAL_FOR_SEARCH.get(query, 12)]}
 
 
 def without_hidden(result: dict[str, Any], query: str) -> dict[str, Any]:
@@ -515,8 +521,8 @@ def search_images(
         for word_row in get_word_rows_by_phrase(query):
             if any(sense.get("pixabay_image_ids") for sense in word_row["senses"] or []):
                 return picked_pictures(word_row["word"].casefold(), key, word_row=word_row) | searched
-    # v12: repeat. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v12:{image_type}:{hash_token(query)}"
+    # v13: cycle and review fixes. Bump when the filter or FIRST_FOR_SEARCH changes.
+    cache_key = f"mangos:images:v13:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
@@ -543,7 +549,7 @@ def picked_pictures(
 ) -> dict[str, Any]:
     """Fetch curated pictures stored on a drawable word row."""
     # Bump the version when words.json pictures change, so learners do not see old picks for 24 hours.
-    cache_key = f"mangos:images:picked:v20:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
+    cache_key = f"mangos:images:picked:v21:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
     with get_session_store("load picked pictures") as store:
         cached = store.get(cache_key)
         if cached:

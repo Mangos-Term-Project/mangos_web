@@ -602,8 +602,7 @@
         "pixabay_image_ids": [
           305660,
           305659,
-          303285,
-          159057
+          303285
         ]
       }
     ]
@@ -653,7 +652,6 @@
         "search_phrase": "celebration fireworks",
         "more_searches": [],
         "pixabay_image_ids": [
-          157248,
           3297107,
           9293297,
           152044
@@ -664,10 +662,8 @@
         "search_phrase": "huge mountain",
         "more_searches": [],
         "pixabay_image_ids": [
-          34536,
           9979198,
-          10337638,
-          10223379
+          10337638
         ]
       }
     ]
@@ -818,8 +814,7 @@
         "more_searches": [],
         "pixabay_image_ids": [
           8331123,
-          1925875,
-          10233473
+          1925875
         ]
       }
     ]
@@ -1044,7 +1039,7 @@
     "senses": [
       {
         "definition": "Great in length.",
-        "search_phrase": "long road",
+        "search_phrase": "giraffe long neck",
         "more_searches": [],
         "pixabay_image_ids": [
           48393,
@@ -1162,7 +1157,7 @@
     "senses": [
       {
         "definition": "Just made or bought.",
-        "search_phrase": "new shoes",
+        "search_phrase": "opening something new",
         "more_searches": [],
         "pixabay_image_ids": [
           9563478,
@@ -1183,7 +1178,6 @@
         "search_phrase": "waiting line",
         "more_searches": [],
         "pixabay_image_ids": [
-          4058350,
           3527570,
           9307573,
           4326819
@@ -1400,8 +1394,7 @@
         "pixabay_image_ids": [
           1617121,
           1303628,
-          8549451,
-          160172
+          8549451
         ]
       }
     ]
@@ -1487,7 +1480,6 @@
           9810659,
           31883,
           160826,
-          1492046,
           98597
         ]
       }
@@ -1518,14 +1510,10 @@
       {
         "definition": "Not joking.",
         "search_phrase": "serious student",
-        "more_searches": [
-          "report card"
-        ],
+        "more_searches": [],
         "pixabay_image_ids": [
           1999710,
-          403004,
-          9638685,
-          9308130
+          403004
         ]
       }
     ]
@@ -1765,7 +1753,6 @@
         "more_searches": [],
         "pixabay_image_ids": [
           5991179,
-          3412595,
           8593436,
           2003616
         ]
@@ -1779,7 +1766,7 @@
     "senses": [
       {
         "definition": "Large from side to side.",
-        "search_phrase": "wide river",
+        "search_phrase": "arms wide open",
         "more_searches": [],
         "pixabay_image_ids": [
           110305,
@@ -3123,7 +3110,6 @@
         "pixabay_image_ids": [
           1044891,
           400811,
-          6129239,
           5275027
         ]
       }
@@ -4020,8 +4006,7 @@
         ],
         "pixabay_image_ids": [
           4020981,
-          4345478,
-          8929622
+          4345478
         ]
       }
     ]
@@ -4084,7 +4069,6 @@
         "more_searches": [],
         "pixabay_image_ids": [
           1459128,
-          10402177,
           3265766
         ]
       }
@@ -5426,7 +5410,7 @@
     "senses": [
       {
         "definition": "To pick something up or carry it away.",
-        "search_phrase": "picking apple",
+        "search_phrase": "taking keys",
         "more_searches": [],
         "pixabay_image_ids": [
           2374435,
@@ -5465,10 +5449,8 @@
         "search_phrase": "grandmother telling story",
         "more_searches": [],
         "pixabay_image_ids": [
-          7755902,
           7427525,
-          6832792,
-          5518002
+          6832792
         ]
       }
     ]
@@ -5498,7 +5480,7 @@
     "senses": [
       {
         "definition": "To make an effort to do something.",
-        "search_phrase": "climbing wall",
+        "search_phrase": "keep trying",
         "more_searches": [],
         "pixabay_image_ids": [
           7690754,
@@ -5533,7 +5515,7 @@
     "senses": [
       {
         "definition": "To know what something means.",
-        "search_phrase": "student nodding",
+        "search_phrase": "idea lightbulb",
         "more_searches": [],
         "pixabay_image_ids": [
           4222728,
