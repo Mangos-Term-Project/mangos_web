@@ -1,3 +1,20 @@
+/* Room below the last element of every page, so it can scroll fully above the
+   fixed language button (46px tall; offsets from LanguageSelector.css) with a gap. */
+:root {
+	--language-button-clearance: calc(46px + max(20px, env(safe-area-inset-bottom)) + 16px);
+}
+
+@media (max-width: 560px) {
+	:root {
+		--language-button-clearance: calc(46px + max(12px, env(safe-area-inset-bottom)) + 16px);
+	}
+}
+
+/* Every page's outermost element (MemberPage's is a div). Overrides the bottom of each page's own padding. */
+.app > :is(main, .member-page) {
+	padding-bottom: max(48px, var(--language-button-clearance));
+}
+
 .app-loading {
 	min-height: 100svh;
 	display: grid;
