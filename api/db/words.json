@@ -1518,11 +1518,15 @@
     "senses": [
       {
         "definition": "Not joking.",
-        "search_phrase": "serious student",
-        "more_searches": [],
+        "search_phrase": "stern face",
+        "more_searches": [
+          "student taking a test"
+        ],
         "pixabay_image_ids": [
-          1999710,
-          403004
+          156097,
+          624734,
+          9812076,
+          3176407
         ]
       }
     ]
@@ -3417,16 +3421,15 @@
     "senses": [
       {
         "definition": "What happens because of something else.",
-        "search_phrase": "report card",
+        "search_phrase": "final scoreboard",
         "more_searches": [
-          "scoreboard"
+          "finish line winner"
         ],
         "pixabay_image_ids": [
-          9638685,
-          9308134,
-          145166,
           1938928,
-          4341729
+          4691362,
+          1511866,
+          3857339
         ]
       }
     ]
