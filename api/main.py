@@ -402,6 +402,7 @@ HIDDEN_EVERYWHERE = {6759667, 310675, 613708}
 # own results for it are shooting stars, cameras and basketball.
 FIRST_FOR_SEARCH = {
     "shooting": [2721785, 472932, 2886223],
+    "rules": [3772063, 1622517],  # "Follow the Rules!" chalkboard, a checklist on a clipboard
 }
 
 
@@ -473,8 +474,8 @@ def search_images(
             query = senses[0]["search_phrase"]
             if image_type == "all" and word_row["part_of_speech"] != "noun":
                 image_type = "illustration"
-    # v8: FIRST_FOR_SEARCH. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v8:{image_type}:{hash_token(query)}"
+    # v9: FIRST_FOR_SEARCH for rules. Bump when the filter or FIRST_FOR_SEARCH changes.
+    cache_key = f"mangos:images:v9:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
@@ -501,7 +502,7 @@ def picked_pictures(
 ) -> dict[str, Any]:
     """Fetch curated pictures stored on a drawable word row."""
     # Bump the version when words.json pictures change, so learners do not see old picks for 24 hours.
-    cache_key = f"mangos:images:picked:v16:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
+    cache_key = f"mangos:images:picked:v17:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
     with get_session_store("load picked pictures") as store:
         cached = store.get(cache_key)
         if cached:
