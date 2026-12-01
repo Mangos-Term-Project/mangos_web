@@ -382,9 +382,11 @@ SOLDIER_WORDS = {"soldier", "soldiers", "army", "armies", "military", "troops", 
 # "shot": a wasp, an ocean, an underwater swimmer, a bird ("macro/underwater/bird shot")
 # and an espresso shot: real uses of the word, but confusing for beginners.
 # "kitchen": a lemon pattern and a plain white cup.
+# "rules": a blank sheet of lined paper.
 HIDDEN_FOR_SEARCH = {
     "shot": {5595906, 8341156, 1854203, 10573046, 3759024},
     "kitchen": {6712130, 5063295},
+    "rules": {2500942},  # a blank sheet of lined paper
 }
 
 # Pictures never shown in any search, by Pixabay ID: rude words written in the
