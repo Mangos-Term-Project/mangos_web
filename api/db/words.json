@@ -2351,7 +2351,9 @@
       {
         "definition": "A male parent.",
         "search_phrase": "dad and kids",
-        "more_searches": [],
+        "more_searches": [
+          "dad holding a baby"
+        ],
         "pixabay_image_ids": [
           1294906,
           149865,
@@ -2916,10 +2918,12 @@
       {
         "definition": "Coins and paper bills used to buy things.",
         "search_phrase": "coins and banknotes",
-        "more_searches": [],
+        "more_searches": [
+          "dollar bills"
+        ],
         "pixabay_image_ids": [
           499481,
-          2889042,
+          941246,
           1726618,
           1673582,
           1642988,
@@ -3272,8 +3276,10 @@
     "senses": [
       {
         "definition": "A set of rules or plans that a group follows.",
-        "search_phrase": "rule book document",
-        "more_searches": [],
+        "search_phrase": "rules",
+        "more_searches": [
+          "checklist"
+        ],
         "pixabay_image_ids": [
           1752415,
           4249401,
@@ -4008,7 +4014,7 @@
     "senses": [
       {
         "definition": "To separate something into pieces.",
-        "search_phrase": "broken glass",
+        "search_phrase": "broken phone screen",
         "more_searches": [
           "broken pencil"
         ],
