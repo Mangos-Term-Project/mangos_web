@@ -29,6 +29,28 @@ create table if not exists sessions (
 );
 create index if not exists sessions_user_id_idx on sessions (user_id);
 
+-- Email verification (api/migrations/003_email_verification.sql).
+-- Not unique: a family or class may share one parent's or teacher's email.
+create table if not exists user_emails (
+  user_id uuid primary key references users(user_id) on delete cascade,
+  email text not null check (length(email) <= 254),
+  verified_at timestamptz not null default now()
+);
+
+-- One-time codes. Only a SHA-256 digest of each code is stored.
+create table if not exists email_verification_codes (
+  code_id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(user_id) on delete cascade,
+  email text not null check (length(email) <= 254),
+  code_hash text not null,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  used_at timestamptz,
+  attempts smallint not null default 0
+);
+create index if not exists email_verification_codes_user_idx
+  on email_verification_codes (user_id, created_at desc);
+
 -- Vocabulary. The rows come from api/db/words.json (load with api/db/sync_words.py).
 create table if not exists word (
   word_id uuid primary key default uuid_generate_v4(),
