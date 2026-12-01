@@ -183,6 +183,22 @@ def get_drawable_word_rows(word: str, part_of_speech: str | None = None) -> list
         return cursor.fetchall()
 
 
+def get_word_rows_by_phrase(phrase: str) -> list[dict[str, Any]]:
+    """Words with this suggested search (search phrase or one of the more searches), e.g.
+    "dad holding a baby" -> father, so typing a hint shows the same pictures as clicking it."""
+    query = (
+        "SELECT word_id, word, part_of_speech, senses FROM public.word w "
+        "WHERE part_of_speech IS NOT NULL AND senses <> '[]'::jsonb AND EXISTS ("
+        "  SELECT 1 FROM jsonb_array_elements(w.senses) AS sense "
+        "  WHERE LOWER(sense->>'search_phrase') = %s OR EXISTS ("
+        "    SELECT 1 FROM jsonb_array_elements_text(sense->'more_searches') AS more WHERE LOWER(more) = %s)) "
+        "ORDER BY CASE part_of_speech WHEN 'noun' THEN 0 WHEN 'verb' THEN 1 ELSE 2 END"
+    )
+    with get_connection("fetch word by suggested search") as connection, connection.cursor() as cursor:
+        cursor.execute(query, (phrase, phrase))
+        return cursor.fetchall()
+
+
 def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -474,6 +490,12 @@ def search_images(
             query = senses[0]["search_phrase"]
             if image_type == "all" and word_row["part_of_speech"] != "noun":
                 image_type = "illustration"
+    elif " " in query:
+        # A suggested search typed in ("dad holding a baby") shows that word's hand-picked pictures.
+        # Only phrases: single words such as "basketball" (a hint for the color orange) search normally.
+        for word_row in get_word_rows_by_phrase(query):
+            if any(sense.get("pixabay_image_ids") for sense in word_row["senses"] or []):
+                return picked_pictures(word_row["word"].casefold(), key, word_row=word_row) | searched
     # v9: FIRST_FOR_SEARCH for rules. Bump when the filter or FIRST_FOR_SEARCH changes.
     cache_key = f"mangos:images:v9:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
