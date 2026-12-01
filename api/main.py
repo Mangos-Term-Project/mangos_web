@@ -420,6 +420,12 @@ FIRST_FOR_SEARCH = {
     "shooting": [2721785, 472932, 2886223],
     "rules": [3772063, 1622517],  # "Follow the Rules!" chalkboard, a checklist on a clipboard
 }
+# Real photos of a dad with his children: holding a baby, carrying them on his shoulders,
+# sledding, building a sandcastle, playing kitchen. Pixabay's own results are mostly whole
+# families and silhouettes.
+DAD_WITH_KIDS = [5093047, 3765979, 6623844, 8696694, 1431789, 413480, 10123892]
+for _search in ("dad with kids", "dad with kid", "father with kids", "father and kids", "dad and kid", "father and kid"):
+    FIRST_FOR_SEARCH[_search] = DAD_WITH_KIDS
 
 
 def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[str, Any]:
@@ -496,8 +502,8 @@ def search_images(
         for word_row in get_word_rows_by_phrase(query):
             if any(sense.get("pixabay_image_ids") for sense in word_row["senses"] or []):
                 return picked_pictures(word_row["word"].casefold(), key, word_row=word_row) | searched
-    # v9: FIRST_FOR_SEARCH for rules. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v9:{image_type}:{hash_token(query)}"
+    # v10: FIRST_FOR_SEARCH for dad with kids. Bump when the filter or FIRST_FOR_SEARCH changes.
+    cache_key = f"mangos:images:v10:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
