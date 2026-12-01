@@ -460,13 +460,15 @@
     "senses": [
       {
         "definition": "Not many.",
-        "search_phrase": "three apples",
-        "more_searches": [],
+        "search_phrase": "a few cookies",
+        "more_searches": [
+          "three apples"
+        ],
         "pixabay_image_ids": [
-          1302430,
-          157714,
-          157936,
-          1298308
+          4245030,
+          3129516,
+          2236749,
+          1302430
         ]
       }
     ]
@@ -478,13 +480,16 @@
     "senses": [
       {
         "definition": "Okay or good.",
-        "search_phrase": "ok hand sign",
-        "more_searches": [],
+        "search_phrase": "smiling thumbs up",
+        "more_searches": [
+          "ok hand sign"
+        ],
         "pixabay_image_ids": [
-          5673661,
+          8572773,
           1299636,
           307289,
-          307076
+          307076,
+          6781191
         ]
       }
     ]
@@ -632,12 +637,15 @@
       {
         "definition": "Nice, right, or done well.",
         "search_phrase": "thumbs up",
-        "more_searches": [],
+        "more_searches": [
+          "green check"
+        ],
         "pixabay_image_ids": [
           8081644,
           1748813,
           31664,
-          1429327
+          1429327,
+          1292787
         ]
       }
     ]
@@ -1306,8 +1314,7 @@
         "more_searches": [],
         "pixabay_image_ids": [
           1458869,
-          10461282,
-          9354214
+          10461282
         ]
       }
     ]
@@ -5515,7 +5522,7 @@
     "senses": [
       {
         "definition": "To know what something means.",
-        "search_phrase": "idea lightbulb",
+        "search_phrase": "lightbulb moment",
         "more_searches": [],
         "pixabay_image_ids": [
           4222728,
