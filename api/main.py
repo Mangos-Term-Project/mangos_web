@@ -403,6 +403,8 @@ HIDDEN_FOR_SEARCH = {
     "shot": {5595906, 8341156, 1854203, 10573046, 3759024},
     "kitchen": {6712130, 5063295},
     "rules": {2500942},  # a blank sheet of lined paper
+    "family": {2447163},  # hands linked together
+    "parents": {2416718, 3120717, 10095583, 2579147, 10531368},  # close-ups of hands
 }
 
 # Pictures never shown in any search, by Pixabay ID: rude words written in the
@@ -423,9 +425,15 @@ FIRST_FOR_SEARCH = {
 # Real photos of a dad with his children: holding a baby, carrying them on his shoulders,
 # sledding, building a sandcastle, playing kitchen. Pixabay's own results are mostly whole
 # families and silhouettes.
-DAD_WITH_KIDS = [5093047, 3765979, 6623844, 8696694, 1431789, 413480, 10123892]
-for _search in ("dad with kids", "dad with kid", "father with kids", "father and kids", "dad and kid", "father and kid"):
+# Shown on their own (no other results), plus two cartoons of a dad with his children.
+DAD_WITH_KIDS = [5093047, 3765979, 6623844, 8696694, 1431789, 413480, 10123892, 1294906, 149865]
+ONLY_FIRST_FOR_SEARCH = {"dad with kids", "dad with kid", "father with kids", "father and kids", "dad and kid", "father and kid"}
+for _search in ONLY_FIRST_FOR_SEARCH:
     FIRST_FOR_SEARCH[_search] = DAD_WITH_KIDS
+# "family": three cartoons of a whole family first. "parents": a mom and dad with their children
+# first, instead of close-ups of hands.
+FIRST_FOR_SEARCH["family"] = [1299084, 5033990, 1082921]
+FIRST_FOR_SEARCH["parents"] = [9050396, 6475821, 10156021, 6398107]
 
 
 def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[str, Any]:
@@ -439,6 +447,8 @@ def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[st
             first.append(image)
     if not first:
         return result
+    if query in ONLY_FIRST_FOR_SEARCH:
+        return result | {"images": first}
     ids = {image["id"] for image in first}
     rest = [image for image in result.get("images", []) if image.get("id") not in ids]
     return result | {"images": (first + rest)[:12]}
@@ -502,8 +512,8 @@ def search_images(
         for word_row in get_word_rows_by_phrase(query):
             if any(sense.get("pixabay_image_ids") for sense in word_row["senses"] or []):
                 return picked_pictures(word_row["word"].casefold(), key, word_row=word_row) | searched
-    # v10: FIRST_FOR_SEARCH for dad with kids. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v10:{image_type}:{hash_token(query)}"
+    # v11: family, parents, dad with kids only. Bump when the filter or FIRST_FOR_SEARCH changes.
+    cache_key = f"mangos:images:v11:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
