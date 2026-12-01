@@ -3,7 +3,8 @@ import { Link, NavLink } from 'react-router-dom'
 import { useLanguage } from '../i18n.jsx'
 import '../styles/NavBar.css'
 
-function NavBar({ onSignOut, onLogin, onCreateAccount, isLoggedIn, coinBalance = 0 }) {
+// canLearn is false while the account still has to verify its email: only Sign out shows.
+function NavBar({ onSignOut, onLogin, onCreateAccount, isLoggedIn, canLearn = true, coinBalance = 0 }) {
   const { t } = useLanguage()
 
   return (
@@ -14,7 +15,7 @@ function NavBar({ onSignOut, onLogin, onCreateAccount, isLoggedIn, coinBalance =
           <span>Mangos</span>
         </Link>
 
-        {isLoggedIn && (
+        {isLoggedIn && canLearn && (
           <nav aria-label="Main navigation" className="main-nav">
             <NavLink aria-label="House" className="nav-icon-button" to="/house">
               <FaHome className="nav-icon" />
@@ -31,11 +32,13 @@ function NavBar({ onSignOut, onLogin, onCreateAccount, isLoggedIn, coinBalance =
       <nav aria-label="Account" className="account-actions">
         {isLoggedIn ?
           <>
-            <span aria-label={`${coinBalance} coins`} className="coin-balance" role="status">
-              <span aria-hidden="true" className="coin-balance-icon">●</span>
-              <span>{coinBalance}</span>
-              <span className="coin-balance-label">{t('coins')}</span>
-            </span>
+            {canLearn && (
+              <span aria-label={`${coinBalance} coins`} className="coin-balance" role="status">
+                <span aria-hidden="true" className="coin-balance-icon">●</span>
+                <span>{coinBalance}</span>
+                <span className="coin-balance-label">{t('coins')}</span>
+              </span>
+            )}
             <button className="signout-button" onClick={onSignOut} type="button">
               {t('Sign out')}
             </button>

@@ -8,31 +8,49 @@ import HousePage from './pages/HousePage.jsx'
 import DrawPage from './pages/DrawPage.jsx'
 import QuizPage from './pages/QuizPage.jsx'
 import StorePage from './pages/StorePage.jsx'
+import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
 import NavBar from './components/NavBar.jsx'
 import LanguageSelector from './components/LanguageSelector.jsx'
 import { LanguageProvider } from './i18n.jsx'
-import { getCurrentUser, login, logout, register } from './api/auth.js'
+import { getAuthConfig, getCurrentUser, login, logout, register } from './api/auth.js'
 import { getStorePurchases, purchaseStoreItem, recordCorrectQuizAnswer } from './api/economy.js'
 import { getFlashCards, getFlashCardSets } from './api/flashcards.js'
 import './App.css'
+
+// While the server requires email verification, an unverified account can only
+// use the verify page (the learning endpoints refuse it).
+function needsEmail(account) {
+  return Boolean(account?.email_required && !account.email_verified)
+}
 
 function AppContent() {
   const navigate = useNavigate()
   const [user, setUser] = useState(null)
   const [authChecked, setAuthChecked] = useState(false)
+  const [emailRequired, setEmailRequired] = useState(false)
+  const [signUpEmailError, setSignUpEmailError] = useState('')
   const [purchasedItems, setPurchasedItems] = useState([])
   const [flashCards, setFlashCards] = useState([])
   const [flashCardSets, setFlashCardSets] = useState([])
   const [flashCardError, setFlashCardError] = useState('')
   const isLoggedIn = user !== null
+  const mustVerify = needsEmail(user)
+  const memberHome = mustVerify ? '/verify-email' : '/home'
 
   useEffect(() => {
     let cancelled = false
+
+    const configLoaded = getAuthConfig()
+      .then((config) => {
+        if (!cancelled) setEmailRequired(Boolean(config?.email_verification_required))
+      })
+      .catch(() => {})
 
     getCurrentUser()
       .then(async (currentUser) => {
         if (cancelled) return
         setUser(currentUser)
+        if (needsEmail(currentUser)) return
         try {
           const [savedFlashCards, savedFlashCardSets] = await Promise.all([
             getFlashCards(),
@@ -50,7 +68,8 @@ function AppContent() {
       .catch(() => {
         if (!cancelled) setUser(null)
       })
-      .finally(() => {
+      .finally(async () => {
+        await configLoaded
         if (!cancelled) setAuthChecked(true)
       })
 
@@ -60,7 +79,7 @@ function AppContent() {
   }, [])
 
   useEffect(() => {
-    if (!user?.user_id) return undefined
+    if (!user?.user_id || mustVerify) return undefined
     let cancelled = false
     getStorePurchases()
       .then((items) => {
@@ -72,19 +91,36 @@ function AppContent() {
     return () => {
       cancelled = true
     }
-  }, [user?.user_id])
+  }, [user?.user_id, mustVerify])
 
   async function handleLogin(credentials) {
     const loggedInUser = await login(credentials)
     setUser(loggedInUser)
+    if (needsEmail(loggedInUser)) {
+      navigate('/verify-email')
+      return
+    }
     await loadAccountFlashcards()
     navigate('/home')
   }
 
   async function handleCreateAccount(details) {
     const createdUser = await register(details)
+    // The account exists even if the code email failed; the verify page can send another.
+    setSignUpEmailError(createdUser.email_code?.sent === false ? createdUser.email_code.detail : '')
     setUser(createdUser)
+    if (needsEmail(createdUser)) {
+      navigate('/verify-email')
+      return
+    }
     await loadAccountFlashcards()
+    navigate('/home')
+  }
+
+  async function handleEmailVerified() {
+    await loadAccountFlashcards()
+    setSignUpEmailError('')
+    setUser((currentUser) => currentUser ? { ...currentUser, email_verified: true } : currentUser)
     navigate('/home')
   }
 
@@ -159,6 +195,7 @@ function AppContent() {
       console.error('Sign out failed:', error)
     }
     setUser(null)
+    setSignUpEmailError('')
     setPurchasedItems([])
     setFlashCards([])
     setFlashCardSets([])
@@ -166,11 +203,18 @@ function AppContent() {
   }
 
   function requireLogin(element) {
-    return isLoggedIn ? element : <Navigate to="/" replace />
+    if (!isLoggedIn) return <Navigate to="/" replace />
+    return mustVerify ? <Navigate to="/verify-email" replace /> : element
   }
 
   function guestOnly(element) {
-    return isLoggedIn ? <Navigate to="/home" replace /> : element
+    return isLoggedIn ? <Navigate to={memberHome} replace /> : element
+  }
+
+  function verifyEmailRoute() {
+    if (!isLoggedIn) return <Navigate to="/" replace />
+    if (!mustVerify) return <Navigate to="/home" replace />
+    return <VerifyEmailPage initialError={signUpEmailError} onSignOut={handleSignOut} onVerified={handleEmailVerified} />
   }
 
   if (!authChecked) {
@@ -190,13 +234,17 @@ function AppContent() {
         onLogin={() => navigate('/login')}
         onCreateAccount={() => navigate('/create-account')}
         isLoggedIn={isLoggedIn}
+        canLearn={!mustVerify}
         coinBalance={user?.coins ?? 0}
       />
 
       <Routes>
         <Route path="/" element={<LandingPage onStartLearning={() => navigate('/login')} />} />
         <Route path="/login" element={guestOnly(<LoginPage onSubmit={handleLogin} />)} />
-        <Route path="/create-account" element={guestOnly(<CreateAccountPage onSubmit={handleCreateAccount} />)} />
+        <Route path="/create-account" element={guestOnly(
+          <CreateAccountPage emailRequired={emailRequired} onSubmit={handleCreateAccount} />,
+        )} />
+        <Route path="/verify-email" element={verifyEmailRoute()} />
         <Route path="/home" element={requireLogin(
           <MemberPage flashCardSets={flashCardSets} flashCardError={flashCardError} />,
         )} />
@@ -220,7 +268,7 @@ function AppContent() {
         <Route path="/store" element={requireLogin(
           <StorePage coins={user?.coins ?? 0} onPurchase={handlePurchase} purchasedItems={purchasedItems} />,
         )} />
-        <Route path="*" element={<Navigate to={isLoggedIn ? '/home' : '/'} replace />} />
+        <Route path="*" element={<Navigate to={isLoggedIn ? memberHome : '/'} replace />} />
       </Routes>
     </main>
   )
