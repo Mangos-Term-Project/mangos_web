@@ -1,5 +1,6 @@
 import hashlib
 import json
+import time
 import logging
 import os
 import re
@@ -412,7 +413,7 @@ HIDDEN_FOR_SEARCH = {
 # 6759667: a street sign with a swear word on it (tagged only "road sign, sign...").
 # 310675: a rifle crossed with an arrow ("archery"; tagged only "arrow, silhouette, archery").
 # 613708: a fantasy archer in a revealing outfit ("archery").
-HIDDEN_EVERYWHERE = {6759667, 310675, 613708}
+HIDDEN_EVERYWHERE = {6759667, 310675, 613708, 7808776}
 
 
 # Checked pictures shown first for a search that is not a vocabulary word, by Pixabay ID.
@@ -437,6 +438,28 @@ FIRST_FOR_SEARCH["parents"] = [9050396, 6475821, 10156021, 6398107]
 # "repeat": arrows going round in a cycle first; Pixabay's own results are mostly repeating
 # wallpaper patterns, so only four of those follow.
 FIRST_FOR_SEARCH["repeat"] = [150123, 1968246, 6568981, 7098828, 2019530, 8729280, 2935463, 151635]
+# "cycle": tricycles and unicycles (Pixabay shows only bicycles), and arrows going round,
+# before the bicycle results.
+FIRST_FOR_SEARCH["cycle"] = [8362684, 5132234, 9199030, 2677579, 150123, 7098828]
+# How many pictures in total for a search, when fewer than 12 should follow the checked ones.
+# "cycle": the six above and only two of Pixabay's bicycles.
+TOTAL_FOR_SEARCH = {"cycle": 8}
+# "acceptable" (a hint for "fine"): Pixabay has no picture of the word, only check marks and
+# unrelated word art, so it shows the checked "fine" pictures on their own.
+FIRST_FOR_SEARCH["acceptable"] = [1468680, 8572773, 6781191, 307289, 1299636]
+ONLY_FIRST_FOR_SEARCH.add("acceptable")
+# "negative": Pixabay shows film negatives. Minus signs, then sad and upset faces.
+FIRST_FOR_SEARCH["negative"] = [24843, 151678, 1428080, 9389326, 440352]
+ONLY_FIRST_FOR_SEARCH.add("negative")
+# "split": Pixabay shows a city called Split and gymnasts. Fruit split into halves.
+FIRST_FOR_SEARCH["split"] = [511479, 3651037, 815072, 7127148, 756386]
+ONLY_FIRST_FOR_SEARCH.add("split")
+# "women": a group of women, chosen by hand (an open search brings fashion and model photos).
+FIRST_FOR_SEARCH["women"] = [3104635, 2567915]
+ONLY_FIRST_FOR_SEARCH.add("women")
+# "driving": Pixabay shows angry drivers. The checked "drive" pictures instead.
+FIRST_FOR_SEARCH["driving"] = [10153221, 1866521, 3092580, 7243436]
+ONLY_FIRST_FOR_SEARCH.add("driving")
 
 
 def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[str, Any]:
@@ -454,7 +477,91 @@ def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[st
         return result | {"images": first}
     ids = {image["id"] for image in first}
     rest = [image for image in result.get("images", []) if image.get("id") not in ids]
-    return result | {"images": (first + rest)[:12]}
+    return result | {"images": (first + rest)[:TOTAL_FOR_SEARCH.get(query, 12)]}
+
+
+def singular_of(word: str) -> str | None:
+    """"results" -> "result", "families" -> "family"; None for words that are not plurals."""
+    if " " in word or len(word) < 4:
+        return None
+    if word.endswith("ies"):
+        return word[:-3] + "y"
+    if word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
+    return None
+
+
+def hint_pictures_of(word_row: dict[str, Any], hint: str) -> tuple[int, list[int]] | None:
+    """(meaning number, picture IDs) when a meaning lists this hint in "hint_pictures"."""
+    for sense_index, sense in enumerate(word_row["senses"] or []):
+        ids = {k.casefold(): v for k, v in (sense.get("hint_pictures") or {}).items()}.get(hint)
+        if ids:
+            return sense_index, ids
+    return None
+
+
+def only_this_hint(picked: dict[str, Any], word_row: dict[str, Any], hint: str) -> dict[str, Any]:
+    """A hint's own pictures, when the word lists them in "hint_pictures" (e.g. result's
+    "crossing the finish line" shows the runner). The word itself still shows every picture."""
+    found = hint_pictures_of(word_row, hint)
+    if found:
+        sense_index, ids = found
+        by_id = {image["id"]: image for image in picked.get("images", [])}
+        images = [by_id[i] for i in ids if i in by_id]
+        if images:
+            group = next((g for g in picked.get("groups", []) if g.get("sense") == sense_index),
+                         {"part": word_row["part_of_speech"], "sense": sense_index})
+            return picked | {"images": images, "groups": [group | {"images": images}]}
+    return picked
+
+
+def edit_distance(a: str, b: str) -> int:
+    """Letters to add, remove, change or swap to turn a into b ("scorebord" -> "scoreboard": 1)."""
+    previous_row, row = None, list(range(len(b) + 1))
+    for i, letter in enumerate(a, 1):
+        before, row = row, [i] + [0] * len(b)
+        for j, other in enumerate(b, 1):
+            row[j] = min(before[j] + 1, row[j - 1] + 1, before[j - 1] + (letter != other))
+            if previous_row and i > 1 and j > 1 and letter == b[j - 2] and a[i - 2] == other:
+                row[j] = min(row[j], previous_row[j - 2] + 1)
+        previous_row = before
+    return row[-1]
+
+
+SPELLING_TARGETS: dict[str, Any] = {"loaded": 0.0, "targets": []}
+
+
+def closest_word_or_hint(query: str) -> tuple[str, dict[str, Any]] | None:
+    """The vocabulary word or suggested search a misspelled search meant ("giraf" -> giraffe).
+
+    Only used when Pixabay finds nothing, so a real word ("horse") is never changed. One letter
+    off for 4 to 6 letters, two for longer searches; words win over hints when equally close.
+    """
+    if len(query) < 4:
+        return None
+    if time.monotonic() - SPELLING_TARGETS["loaded"] > 600:
+        with get_connection("load words for spelling") as connection, connection.cursor() as cursor:
+            cursor.execute("SELECT word_id, word, part_of_speech, senses FROM public.word "
+                           "WHERE part_of_speech IS NOT NULL AND senses <> '[]'::jsonb")
+            rows = cursor.fetchall()
+        targets = []
+        for row in rows:
+            if not any(sense.get("pixabay_image_ids") for sense in row["senses"] or []):
+                continue
+            targets.append((row["word"].casefold(), True, row))
+            for sense in row["senses"] or []:
+                hints = [sense["search_phrase"], *sense.get("more_searches", []), *(sense.get("hint_pictures") or {})]
+                targets += [(hint.casefold(), False, row) for hint in dict.fromkeys(hints)]
+        SPELLING_TARGETS.update(loaded=time.monotonic(), targets=targets)
+    allowed = 1 if len(query) <= 6 else 2
+    best = None
+    for text, is_word, row in SPELLING_TARGETS["targets"]:
+        if abs(len(text) - len(query)) > allowed:
+            continue
+        distance = edit_distance(query, text)
+        if distance <= allowed and (best is None or (distance, not is_word) < best[0]):
+            best = ((distance, not is_word), text, row)
+    return (best[1], best[2]) if best else None
 
 
 def without_hidden(result: dict[str, Any], query: str) -> dict[str, Any]:
@@ -500,6 +607,11 @@ def search_images(
     searched = {"searched": query}
     # Vocabulary definitions, phrases, and curated Pixabay IDs live in PostgreSQL.
     word_rows = get_drawable_word_rows(query)
+    if not word_rows and singular_of(query):
+        # "results" -> result, "families" -> family. Nouns only: "news" is not "new".
+        word_rows = [row for row in get_drawable_word_rows(singular_of(query)) if row["part_of_speech"] == "noun"]
+        if word_rows:
+            query = singular_of(query)
     if word_rows:
         word_row = word_rows[0]
         senses = word_row["senses"] or []
@@ -509,18 +621,22 @@ def search_images(
             query = senses[0]["search_phrase"]
             if image_type == "all" and word_row["part_of_speech"] != "noun":
                 image_type = "illustration"
-    elif " " in query:
+    else:
         # A suggested search typed in ("dad holding a baby") shows that word's hand-picked pictures.
-        # Only phrases: single words such as "basketball" (a hint for the color orange) search normally.
+        # A one-word hint ("scoreboard") does too when the word lists that hint's own pictures;
+        # other single words search normally.
         for word_row in get_word_rows_by_phrase(query):
+            if " " not in query and not hint_pictures_of(word_row, query):
+                continue
             if any(sense.get("pixabay_image_ids") for sense in word_row["senses"] or []):
-                return picked_pictures(word_row["word"].casefold(), key, word_row=word_row) | searched
-    # v12: repeat. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v12:{image_type}:{hash_token(query)}"
+                picked = picked_pictures(word_row["word"].casefold(), key, word_row=word_row)
+                return only_this_hint(picked, word_row, query) | searched
+    # v20: mourning, violence and abuse blocked; women-hugging picture hidden; driving; road rage. Bump when the filter or FIRST_FOR_SEARCH changes.
+    cache_key = f"mangos:images:v22:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
-            return without_hidden(json.loads(cached), query) | searched
+            return spelling_fallback(without_hidden(json.loads(cached), query), query, key, searched)
         with store.pipeline() as pipe:
             count, _ = pipe.incr(f"mangos:images:rate:{user_id}").expire(
                 f"mangos:images:rate:{user_id}", 60, nx=True).execute()
@@ -532,7 +648,29 @@ def search_images(
             raise HTTPException(status_code=error.status, detail=error.message) from None
         result = with_first_pictures(result, query, key)
         store.set(cache_key, json.dumps(result), ex=86400)
-        return without_hidden(result, query) | searched
+        return spelling_fallback(without_hidden(result, query), query, key, searched)
+
+
+def looks_misspelled(result: dict[str, Any], query: str) -> bool:
+    tag_sets = [set(re.findall(r"[a-z]+", str(image.get("description", "")).casefold()))
+                for image in result.get("images", [])]
+    if not tag_sets:
+        return True
+    return any(len(word) >= 3 and not any(word in tags for tags in tag_sets) for word in query.split())
+
+
+def spelling_fallback(result: dict[str, Any], query: str, key: str, searched: dict[str, str]) -> dict[str, Any]:
+    """A misspelling ("scorebord", "telling a frend") shows the closest word's or hint's checked
+    pictures. Pixabay guesses at misspellings, so it is spotted by a typed word that no picture
+    found is tagged with; real words, even rare ones ("lute"), are in their pictures' tags."""
+    if query in FIRST_FOR_SEARCH or not looks_misspelled(result, query):  # checked searches stay
+        return result | searched
+    found = closest_word_or_hint(query)
+    if not found:
+        return result | searched
+    text, word_row = found
+    picked = picked_pictures(word_row["word"].casefold(), key, word_row=word_row)
+    return only_this_hint(picked, word_row, text) | {"searched": text, "corrected": True}
 
 
 def picked_pictures(
@@ -543,7 +681,7 @@ def picked_pictures(
 ) -> dict[str, Any]:
     """Fetch curated pictures stored on a drawable word row."""
     # Bump the version when words.json pictures change, so learners do not see old picks for 24 hours.
-    cache_key = f"mangos:images:picked:v20:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
+    cache_key = f"mangos:images:picked:v22:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
     with get_session_store("load picked pictures") as store:
         cached = store.get(cache_key)
         if cached:

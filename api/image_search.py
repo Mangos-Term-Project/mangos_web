@@ -1,5 +1,6 @@
 """Pixabay reference search. Credentials and provider diagnostics stay server-side."""
 import json
+import re
 import logging
 import ssl
 
@@ -86,16 +87,56 @@ def _image(hit, filter_tags=True):
     return {"id": hit.get("id"), "thumbnail": thumbnail, "source": source, "description": tags or "Reference picture"}
 
 
+SMALL_WORDS = {"the", "and", "with", "for", "from", "into", "onto", "that", "this", "are", "was", "its",
+               "his", "her", "their", "our", "your", "out", "off", "over", "under"}
+
+
+def _stem(word, endings=("ing", "ed", "es", "s")):
+    """"puppies" and "puppy", "running" and "run", "boxes" and "box" become the same."""
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    for ending in endings:
+        if len(word) > len(ending) + 2 and word.endswith(ending) and not word.endswith("ss"):
+            word = word[:-len(ending)]
+            break
+    if len(word) > 3 and word[-1] == word[-2] and word[-1] not in "lsz":
+        word = word[:-1]  # "runn" -> "run"
+    return word
+
+
+def _matching_words(query, tags):
+    """How many of the searched words a picture is tagged with."""
+    tag_words = set(re.findall(r"[a-z]+", tags.casefold()))
+    tag_stems = {_stem(tag, ("ed", "es", "s")) for tag in tag_words}  # a "boxing" tag is not "boxes"
+    wanted = [word for word in re.findall(r"[a-z]+", query.casefold()) if len(word) >= 3 and word not in SMALL_WORDS]
+    found = sum(1 for word in wanted
+                if _stem(word) in tag_stems or (len(word) >= 4 and any(tag.startswith(word) for tag in tag_words)))
+    return found, len(wanted)
+
+
+def relevant_first(images, query):
+    """Only pictures tagged with what was searched. Pixabay also matches hidden titles and guesses
+    ("split" brought icebergs and plants), so a picture must be tagged with every searched word;
+    if fewer than 6 are, pictures tagged with some of the words follow. None tagged: no pictures."""
+    scored = [(_matching_words(query, image.get("description", "")), image) for image in images]
+    complete = [image for (found, wanted), image in scored if found == wanted]
+    if len(complete) >= 6:
+        return complete
+    partial = sorted(((found, image) for (found, wanted), image in scored if 0 < found < wanted),
+                     key=lambda pair: -pair[0])
+    return complete + [image for _, image in partial]
+
+
 def fetch_images(query, key, image_type="all", lang="en"):
     if image_type not in IMAGE_TYPES:
         raise ImageSearchError(400, "Choose a valid picture type.")
     if lang not in SEARCH_LANGUAGES:
         raise ImageSearchError(400, "Choose a valid search language.")
-    # Ask for extra results so the safety filter can drop some and still leave about 12.
+    # Ask for extra results so the safety and relevance filters can drop some and still leave about 12.
     hits = _request({"key": key, "q": query, "safesearch": "true", "image_type": image_type,
-                     "per_page": 20, "lang": lang})
+                     "per_page": 60, "lang": lang})
     images = [image for image in map(_image, hits) if image]
-    return {"images": images[:12]}
+    return {"images": relevant_first(images, query)[:12]}
 
 
 def fetch_image_by_id(image_id, key):

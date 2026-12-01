@@ -33,6 +33,8 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 	const [searchGroups, setSearchGroups] = useState(null)
 	// The English words a Spanish or French search was turned into, shown to the learner.
 	const [searchedFor, setSearchedFor] = useState('')
+	// A misspelled search ("scorebord") shows the closest word's pictures and says which word.
+	const [searchWasCorrected, setSearchWasCorrected] = useState(false)
 	const searchRequest = useRef(null)
 	const enlargeDialogRef = useRef(null)
 	const setCompletedDialogRef = useRef(null)
@@ -133,6 +135,8 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 				setImages(data.images)
 				// For a Spanish or French search, show the English words the server searched.
 				if (typed && typeof data.searched === 'string' && data.searched !== typed.toLowerCase()) setSearchedFor(data.searched)
+				setSearchWasCorrected(Boolean(data.corrected))
+				if (data.corrected && typeof data.searched === 'string') setSearchedFor(data.searched)
 				setResultsArePicked(Boolean(data.picked))
 				setSearchGroups(data.picked && Array.isArray(data.groups) && data.groups.length > 1 ? data.groups : null)
 			}
@@ -605,7 +609,7 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 					</form>
 					{searchedFor && (
 						<p className="picture-search-status">
-							{t('Searching in English for:')} <strong lang="en">{searchedFor}</strong>
+							{t(searchWasCorrected ? 'Showing pictures for:' : 'Searching in English for:')} <strong lang="en">{searchedFor}</strong>
 						</p>
 					)}
 					<p className="picture-search-status" role="status">
