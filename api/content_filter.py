@@ -47,7 +47,14 @@ BLOCKED_WORDS = {
     "evil", "ghost", "halloween", "death", "grave", "coffin", "suicide", "war crime", "terror", "terrorist",
     # sad family themes that upset young learners ("dad and kids" showed a divorce picture)
     "divorce", "divorced", "divorcing", "riot", "riots", "rioting", "mourning", "mourn", "mourner", "mourners", "mourns", "mourned",
-    "violence", "violent", "abuse", "abused", "abuser", "abusive", "bruise", "bruised", "bruises", "victim", "victims", "grief", "grieving", "funeral", "funerals", "despair", "rage", "raging", "enraged",
+    "violence", "violent", "abuse", "abused", "abuser", "abusive", "bruise", "bruised", "bruises", "victim", "victims", "grief", "grieving", "funeral", "funerals", "despair", "rage", "raging", "enraged", "burn", "burns", "burned", "burnt", "burning", "burnings", "sunburn", "sunburned", "sunburnt",
+    "cigar", "cigars", "tobacco", "assault", "assaults", "assaulted", "assaulting", "violation", "violations", "violate", "violated", "violating",
+    "agresión", "agresion", "agresiones", "asalto", "asaltos", "agredir", "agredido", "agredida", "agression", "agressions", "agresser", "agressé", "agressée", "rape", "raped", "rapes", "raping", "rapist", "rapists",
+    "violación", "violacion", "violaciones", "violar", "violador", "violada", "viol", "viols", "violer", "violé", "violée", "violeur", "trauma", "traumas", "traumatic", "traumatized", "traumatised", "traumatizing",
+    "traumático", "traumatico", "traumática", "traumatica", "traumatizado", "traumatizada", "traumatisme", "traumatismes", "traumatisé", "traumatisée", "traumatise", "traumatique",
+    # Spanish and French for burn and cigar.
+    "quemar", "quemadura", "quemaduras", "quemado", "quemada", "quemándose", "cigarro", "cigarros", "cigarrillo", "cigarrillos", "tabaco",
+    "brûler", "bruler", "brûlure", "brulure", "brûlures", "brulures", "brûlé", "brule", "cigare", "cigares", "tabac",
     # Spanish and French for the same: violence, abuse, victims, mourning, funerals, despair.
     "violencia", "violento", "violenta", "maltrato", "maltratar", "maltratado", "víctima", "victima", "víctimas", "victimas", "luto", "duelo", "funerales", "desesperación", "desesperacion",
     "violent", "violente", "maltraitance", "maltraité", "maltraite", "victime", "victimes", "deuil", "funérailles", "funerailles", "obsèques", "obseques", "désespoir", "desespoir",
