@@ -477,7 +477,8 @@ HIDDEN_EVERYWHERE = {6759667, 310675, 613708, 7808776, 2690541,
                      5187986, 3905685, 4763065, 1571343,  # from "strange": trailer, wall of eyes, prison display, Marvel
                      1867485, 2961974, 828726,  # from "arm": a tattooed woman, a makeup portrait, a gym workout
                      2591693, 2591692,  # from "police": riot police at a protest
-                     1846250}  # from "chest": a shirtless bodybuilder
+                     1846250,  # from "chest": a shirtless bodybuilder
+                     2150164}  # from "shower": a man bathing under a waterfall
 
 
 # Checked pictures shown first for a search that is not a vocabulary word, by Pixabay ID.
@@ -530,6 +531,15 @@ ONLY_FIRST_FOR_SEARCH.add("fire")
 # "fear", "scared", "afraid": cartoon scared faces instead of frightening photos.
 for word in ("fear", "scared", "afraid"):
     FIRST_FOR_SEARCH[word] = [4584552, 4004029, 1683129, 4836210, 1958283]
+    ONLY_FIRST_FOR_SEARCH.add(word)
+# "mom", "mommy" and other names for mother: the checked "mother" pictures (Pixabay shows
+# Christmas elves for "mommy").
+for word in ("mom", "mommy", "mum", "mummy mom", "mama", "momma", "mamma", "mommies", "moms"):
+    FIRST_FOR_SEARCH[word] = [7361023, 3389671, 4100420, 84628]
+    ONLY_FIRST_FOR_SEARCH.add(word)
+# "dad", "daddy" and other names for father: the checked "father" pictures.
+for word in ("dad", "daddy", "dads", "daddies", "papa", "father figure"):
+    FIRST_FOR_SEARCH[word] = [1294906, 149865, 5093047, 3765979]
     ONLY_FIRST_FOR_SEARCH.add(word)
 # "gym", "workout" and "dumbbells": only dumbbells, no people.
 for word in ("gym", "gym workout", "workout", "dumbbell", "dumbbells"):
@@ -707,7 +717,7 @@ def search_images(
                 picked = picked_pictures(word_row["word"].casefold(), key, word_row=word_row)
                 return only_this_hint(picked, word_row, query) | searched
     # v20: mourning, violence and abuse blocked; women-hugging picture hidden; driving; road rage. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v36:{image_type}:{hash_token(query)}"
+    cache_key = f"mangos:images:v40:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
