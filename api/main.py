@@ -523,6 +523,14 @@ ONLY_FIRST_FOR_SEARCH.add("split")
 # "women": a group of women, chosen by hand (an open search brings fashion and model photos).
 FIRST_FOR_SEARCH["women"] = [3104635, 2567915]
 ONLY_FIRST_FOR_SEARCH.add("women")
+# "women's life" and similar: the same women pictures (Pixabay shows dolphins for "life").
+for word in ("womens life", "women's life", "womens", "women's", "woman's life", "womans life"):
+    FIRST_FOR_SEARCH[word] = FIRST_FOR_SEARCH["women"]
+    ONLY_FIRST_FOR_SEARCH.add(word)
+# "man's life" and similar: the checked "man" pictures (Pixabay shows an old man paddling a boat).
+for word in ("mans life", "man's life", "mens life", "men's life", "mens", "men's"):
+    FIRST_FOR_SEARCH[word] = [2194457, 613601, 1836445, 3803551]
+    ONLY_FIRST_FOR_SEARCH.add(word)
 # "driving": Pixabay shows angry drivers. The checked "drive" pictures instead.
 FIRST_FOR_SEARCH["driving"] = [10153221, 1866521, 3092580, 7243436]
 ONLY_FIRST_FOR_SEARCH.add("driving")
@@ -718,7 +726,7 @@ def search_images(
                 picked = picked_pictures(word_row["word"].casefold(), key, word_row=word_row)
                 return only_this_hint(picked, word_row, query) | searched
     # v20: mourning, violence and abuse blocked; women-hugging picture hidden; driving; road rage. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v40:{image_type}:{hash_token(query)}"
+    cache_key = f"mangos:images:v42:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
