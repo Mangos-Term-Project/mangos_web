@@ -69,6 +69,8 @@ BLOCKED_WORDS = {
     "breast", "breasts", "womens breast", "women's breast", "nipple", "nipples", "free the nipple", "breastfeeding", "breast-feeding", "seno", "senos", "pezón", "pezon", "pezones", "teta", "tetas", "amamantar", "sein", "seins", "téton", "tétons", "teton", "mamelon", "mamelons", "allaitement",
     "black guy", "black guys", "chico negro", "hombre negro", "mec noir",
     "towel", "towels", "spa", "spas", "sauna", "saunas", "toalla", "toallas", "drap de bain", "bath", "baths", "bathe", "bathes", "bathing", "bathtub", "bathtubs", "bañarse", "bañándose", "bañandose", "bañera", "bañeras", "prendre un bain", "bain moussant", "baignade", "baigner", "baignoire",
+    "homeless", "homelessness", "homless", "homelss", "homeles", "homelees", "hoemless", "homelessly", "homeless people", "poverty", "hobo", "hobos", "destitute", "beggar", "beggars", "begging", "vagrant",
+    "sin hogar", "sin techo", "indigente", "indigentes", "vagabundo", "vagabundos", "mendigo", "mendigos", "pobreza", "miseria", "sans-abri", "sans abri", "sdf", "clochard", "clochards", "mendiant", "mendiants", "pauvreté", "pauvrete", "misère",
     "agresión", "agresion", "agresiones", "asalto", "asaltos", "agredir", "agredido", "agredida", "agression", "agressions", "agresser", "agressé", "agressée", "rape", "raped", "rapes", "raping", "rapist", "rapists",
     "violación", "violacion", "violaciones", "violar", "violador", "violada", "viol", "viols", "violer", "violé", "violée", "violeur", "trauma", "traumas", "traumatic", "traumatized", "traumatised", "traumatizing",
     "traumático", "traumatico", "traumática", "traumatica", "traumatizado", "traumatizada", "traumatisme", "traumatismes", "traumatisé", "traumatisée", "traumatise", "traumatique",
