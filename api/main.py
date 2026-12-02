@@ -466,7 +466,27 @@ HIDDEN_FOR_SEARCH = {
 # 6759667: a street sign with a swear word on it (tagged only "road sign, sign...").
 # 310675: a rifle crossed with an arrow ("archery"; tagged only "arrow, silhouette, archery").
 # 613708: a fantasy archer in a revealing outfit ("archery").
-HIDDEN_EVERYWHERE = {6759667, 310675, 613708, 7808776}
+# "love": love locks on a bridge and close-up old hands do not show love.
+# "melt" and "melting": a cloudy iceberg picture.
+HIDDEN_FOR_SEARCH["melt"] = HIDDEN_FOR_SEARCH["melting"] = {1866516}
+# "aid", "aids", "first aid": a series of wooden dolls getting heart massage after an accident.
+for word in ("aid", "aids", "first aid"):
+    HIDDEN_FOR_SEARCH[word] = {850489, 850481, 851240, 850486, 850485, 957433, 957436, 850482, 851239}
+# "cave": a cenote with people swimming in it.
+HIDDEN_FOR_SEARCH["cave"] = HIDDEN_FOR_SEARCH["caves"] = {5066180}
+# "clothes": an old French fashion drawing.
+HIDDEN_FOR_SEARCH["clothes"] = HIDDEN_FOR_SEARCH["clothing"] = {1297196}
+HIDDEN_FOR_SEARCH["love"] = {505878, 2906458}
+HIDDEN_EVERYWHERE = {6759667, 310675, 613708, 7808776, 2690541,
+                     5187986, 3905685, 4763065, 1571343,  # from "strange": trailer, wall of eyes, prison display, Marvel
+                     1867485, 2961974, 828726,  # from "arm": a tattooed woman, a makeup portrait, a gym workout
+                     2591693, 2591692,  # from "police": riot police at a protest
+                     1846250,  # from "chest": a shirtless bodybuilder
+                     2150164,  # from "shower": a man bathing under a waterfall
+                     8643149,  # from "bathroom": a drawing of a woman relaxing in a bathroom
+                     8397145,  # a sad angel in chains in a dungeon
+                     7110208,  # from "bones": a praying skeleton
+                     1838330, 3519153}  # from "pants": a man falling, legs in tights
 
 
 # Checked pictures shown first for a search that is not a vocabulary word, by Pixabay ID.
@@ -510,9 +530,41 @@ ONLY_FIRST_FOR_SEARCH.add("split")
 # "women": a group of women, chosen by hand (an open search brings fashion and model photos).
 FIRST_FOR_SEARCH["women"] = [3104635, 2567915]
 ONLY_FIRST_FOR_SEARCH.add("women")
+# "women's life" and similar: the same women pictures (Pixabay shows dolphins for "life").
+for word in [f"{who}{life}" for who in ("woman", "women", "womans", "womens", "woman's", "women's", "womens'",
+                                         "female", "females", "female's")
+             for life in ("", " life", " lives")] + ["lady", "ladies", "lady's life", "ladies life"]:
+    FIRST_FOR_SEARCH[word] = FIRST_FOR_SEARCH["women"]
+    ONLY_FIRST_FOR_SEARCH.add(word)
+# "man's life" and similar: the checked "man" pictures (Pixabay shows an old man paddling a boat).
+for word in [f"{who}{life}" for who in ("man", "men", "mans", "mens", "man's", "men's", "mens'",
+                                         "male", "males", "male's")
+             for life in ("", " life", " lives")] + ["gentleman", "gentlemen"]:
+    FIRST_FOR_SEARCH[word] = [2194457, 613601, 1836445, 3803551]
+    ONLY_FIRST_FOR_SEARCH.add(word)
 # "driving": Pixabay shows angry drivers. The checked "drive" pictures instead.
 FIRST_FOR_SEARCH["driving"] = [10153221, 1866521, 3092580, 7243436]
 ONLY_FIRST_FOR_SEARCH.add("driving")
+# "fire": the checked campfires and fireplaces from "hot" ("burn" is a blocked word).
+FIRST_FOR_SEARCH["fire"] = [1867275, 123784, 2178749, 1975215]
+ONLY_FIRST_FOR_SEARCH.add("fire")
+# "fear", "scared", "afraid": cartoon scared faces instead of frightening photos.
+for word in ("fear", "scared", "afraid"):
+    FIRST_FOR_SEARCH[word] = [4584552, 4004029, 1683129, 4836210, 1958283]
+    ONLY_FIRST_FOR_SEARCH.add(word)
+# "mom", "mommy" and other names for mother: the checked "mother" pictures (Pixabay shows
+# Christmas elves for "mommy").
+for word in ("mom", "mommy", "mum", "mummy mom", "mama", "momma", "mamma", "mommies", "moms"):
+    FIRST_FOR_SEARCH[word] = [7361023, 3389671, 4100420, 84628]
+    ONLY_FIRST_FOR_SEARCH.add(word)
+# "dad", "daddy" and other names for father: the checked "father" pictures.
+for word in ("dad", "daddy", "dads", "daddies", "papa", "father figure"):
+    FIRST_FOR_SEARCH[word] = [1294906, 149865, 5093047, 3765979]
+    ONLY_FIRST_FOR_SEARCH.add(word)
+# "gym", "workout" and "dumbbells": only dumbbells, no people.
+for word in ("gym", "gym workout", "workout", "dumbbell", "dumbbells"):
+    FIRST_FOR_SEARCH[word] = [2465478, 594143, 1284616, 595529]
+    ONLY_FIRST_FOR_SEARCH.add(word)
 
 
 def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[str, Any]:
@@ -685,7 +737,7 @@ def search_images(
                 picked = picked_pictures(word_row["word"].casefold(), key, word_row=word_row)
                 return only_this_hint(picked, word_row, query) | searched
     # v20: mourning, violence and abuse blocked; women-hugging picture hidden; driving; road rage. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v22:{image_type}:{hash_token(query)}"
+    cache_key = f"mangos:images:v55:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
@@ -734,7 +786,7 @@ def picked_pictures(
 ) -> dict[str, Any]:
     """Fetch curated pictures stored on a drawable word row."""
     # Bump the version when words.json pictures change, so learners do not see old picks for 24 hours.
-    cache_key = f"mangos:images:picked:v25:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
+    cache_key = f"mangos:images:picked:v28:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
     with get_session_store("load picked pictures") as store:
         cached = store.get(cache_key)
         if cached:

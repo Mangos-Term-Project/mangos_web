@@ -244,13 +244,12 @@
     "senses": [
       {
         "definition": "Easy to see through or understand.",
-        "search_phrase": "clear water",
+        "search_phrase": "clear window",
         "more_searches": [],
         "pixabay_image_ids": [
-          5650335,
-          4998513,
-          8801040,
-          10014181
+          5826002,
+          2590616,
+          6867678
         ]
       }
     ]
@@ -4301,6 +4300,7 @@
           2001912,
           2032980,
           2315559,
+          4998513,
           3473335,
           2297204
         ],
@@ -4308,7 +4308,8 @@
           "glass of water": [
             2001912,
             2032980,
-            2315559
+            2315559,
+            4998513
           ],
           "ocean waves": [
             3473335
@@ -5799,7 +5800,6 @@
         "more_searches": [],
         "pixabay_image_ids": [
           312093,
-          39984,
           4510149
         ]
       }

@@ -47,7 +47,57 @@ BLOCKED_WORDS = {
     "evil", "ghost", "halloween", "death", "grave", "coffin", "suicide", "war crime", "terror", "terrorist",
     # sad family themes that upset young learners ("dad and kids" showed a divorce picture)
     "divorce", "divorced", "divorcing", "riot", "riots", "rioting", "mourning", "mourn", "mourner", "mourners", "mourns", "mourned",
-    "violence", "violent", "abuse", "abused", "abuser", "abusive", "bruise", "bruised", "bruises", "victim", "victims", "grief", "grieving", "funeral", "funerals", "despair", "rage", "raging", "enraged",
+    "violence", "violent", "abuse", "abused", "abuser", "abusive", "bruise", "bruised", "bruises", "victim", "victims", "grief", "grieving", "funeral", "funerals", "despair", "rage", "raging", "enraged", "burn", "burns", "burned", "burnt", "burning", "burnings", "sunburn", "sunburned", "sunburnt",
+    "cigar", "cigars", "tobacco", "assault", "assaults", "assaulted", "assaulting", "violation", "violations", "violate", "violated", "violating", "flattery", "adulación", "adulacion", "flatterie",
+    "weirdo", "weirdos", "creep", "creeps", "stranger", "strangers",
+    "rarito", "rarita", "bicho raro", "desconocido", "desconocida", "desconocidos", "desconocidas", "acosador", "pervertido", "zarbi", "inconnu", "inconnue", "inconnus", "inconnues", "glauque",
+    "hate", "hates", "hated", "hating", "hateful", "hatred", "odio", "odiar", "odioso", "odiosa", "haine", "haïr", "haineux", "haineuse", "déteste", "détester",
+    "bleed", "bleeds", "bleeding", "bled", "sangre", "sangrar", "sangrando", "sangrado", "sangriento", "sangrienta", "saigner", "saigne", "saignement", "saignements", "sanglant", "sanglante",
+    "danger", "dangers", "dangerous", "peligro", "peligros", "peligroso", "peligrosa", "dangereux", "dangereuse", "armed", "armado", "armada", "armados", "armadas", "armé", "armée", "armés", "armées",
+    "tattoo", "tattoos", "tattooed", "tattooing", "tatuaje", "tatuajes", "tatuado", "tatuada", "tatuar", "tatouage", "tatouages", "tatoué", "tatouée", "tatoue", "skin", "skins", "piel", "pieles", "peau", "peaux",
+    "inappropriate", "inapropiado", "inapropiada", "inapproprié", "inappropriée", "inapproprie",
+    "crime", "crimes", "criminal", "criminals", "crimen", "crímenes", "crimenes", "delito", "delitos", "delincuente", "criminel", "criminelle", "criminels",
+    "handcuff", "handcuffs", "handcuffed", "esposado", "esposada", "menottes", "menotté",
+    "stalking", "stalker", "stalkers", "acecho", "acechar", "traque",
+    "harass", "harassed", "harassing", "harassment", "acoso", "acosar", "hostigamiento", "harcèlement", "harcelement", "harceler", "harceleur",
+    "bully", "bullies", "bullied", "bullying", "cyberbullying", "cyberbully", "matón", "maton", "intimidación", "intimidation",
+    "protest", "protests", "protester", "protesters", "protestor", "protestors", "protesting", "protesta", "protestas", "protestar", "manifestante", "manifestantes", "protestation", "protestations", "manifestant", "manifestants", "manif",
+    "arrest", "arrests", "arrested", "arresting", "warrant", "warrants", "arresto", "arrestos", "arrestar", "arrestado", "arrestation", "arrestations", "mandat d'arrêt",
+    "attack", "attacks", "attacked", "attacking", "attacker", "heart attack", "cardiac arrest", "ataque", "ataques", "atacar", "atacado", "infarto", "attaque", "attaques", "attaquer", "attaqué", "infarctus", "crise cardiaque",
+    "shirtless", "revealing", "revealing clothing", "crop top", "shirt off", "taking shirt off", "pants off", "taking pants off", "six pack", "sixpack", "abs", "bodybuilder", "bodybuilders", "bodybuilding",
+    "sin camisa", "ropa reveladora", "abdominales", "culturista", "culturismo", "torse nu", "abdos", "abdominaux", "culturiste", "culturisme",
+    "breast", "breasts", "womens breast", "women's breast", "nipple", "nipples", "free the nipple", "breastfeeding", "breast-feeding", "seno", "senos", "pezón", "pezon", "pezones", "teta", "tetas", "amamantar", "sein", "seins", "téton", "tétons", "teton", "mamelon", "mamelons", "allaitement",
+    "black guy", "black guys", "chico negro", "hombre negro", "mec noir",
+    "towel", "towels", "spa", "spas", "sauna", "saunas", "toalla", "toallas", "drap de bain", "bath", "baths", "bathe", "bathes", "bathing", "bathtub", "bathtubs", "bañarse", "bañándose", "bañandose", "bañera", "bañeras", "prendre un bain", "bain moussant", "baignade", "baigner", "baignoire",
+    "homeless", "homelessness", "homless", "homelss", "homeles", "homelees", "hoemless", "homelessly", "homeless people", "poverty", "hobo", "hobos", "destitute", "beggar", "beggars", "begging", "vagrant",
+    "sin hogar", "sin techo", "indigente", "indigentes", "vagabundo", "vagabundos", "mendigo", "mendigos", "pobreza", "miseria", "sans-abri", "sans abri", "sdf", "clochard", "clochards", "mendiant", "mendiants", "pauvreté", "pauvrete", "misère",
+    "trump", "donald trump", "hitler", "adolf hitler", "republican", "republicans", "conservative", "conservatives", "democrat", "democrats", "politics", "political", "politician", "politicians",
+    "republicano", "republicanos", "conservador", "conservadores", "demócrata", "democrata", "demócratas", "político", "politico", "políticos", "républicain", "républicains", "conservateur", "conservateurs", "démocrate", "démocrates", "politique", "politicien", "politiciens",
+    "offender", "offenders", "offensive", "offense", "offence", "sex offender", "ofensivo", "ofensiva", "ofensa", "infractor", "agresor", "offensant", "offensante", "délinquant", "delinquant",
+    "insult", "insults", "insulted", "insulting", "swear", "swears", "swearing", "swore", "sworn", "swear word", "swear words", "cuss", "cussing", "insulto", "insultos", "insultar", "palabrota", "palabrotas", "groserías", "groserias", "insulte", "insultes", "insulter", "juron", "jurons", "gros mot", "gros mots",
+    "middle finger", "middle fingers", "flipping off", "flip off", "flipping the bird", "flip the bird", "pool", "pools", "pool party", "pool parties", "swimming pool", "swimming pools", "poolside", "piscina", "piscinas", "piscine", "piscines",
+    "testicle", "testicles", "testes", "scrotum", "testículo", "testiculo", "testículos", "testiculos", "testicule", "testicules",
+    "bare chest", "bare chested", "barechested", "bare back", "torso", "torsos", "no shirt", "without shirt", "without a shirt", "swimsuit", "swimsuits", "swimwear", "swim trunks", "swimming trunks", "bathing suit", "beachwear", "sunbathing", "sunbathe", "sunbather",
+    "torso desnudo", "pecho desnudo", "traje de baño", "bañador", "tomar el sol", "maillot de bain", "maillot", "bronzer", "bronzage",
+    "muscle", "muscles", "muscular", "biceps", "músculo", "musculo", "músculos", "musculos", "musculoso", "musculosa", "musclé", "musclée", "musculature",
+    "changing", "changing room", "changing rooms", "getting changed", "undressing", "undress", "vestuario", "vestuarios", "desvestirse", "vestiaire", "vestiaires", "se déshabiller",
+    "viagra", "cialis", "erectile", "erection", "erections", "impotence", "erección", "ereccion", "érection", "dress", "dresses", "vestido", "vestidos", "robe", "robes",
+    "attractive", "attractiveness", "tights", "pantyhose", "stockings", "leggings", "atractivo", "atractiva", "atractivos", "atractivas", "medias", "attirant", "attirante", "séduisant", "séduisante", "collants",
+    "fall down", "falls down", "falling down", "fell down", "fallen down", "falling over", "fell over", "caerse", "cayéndose", "cayendose", "se cayó", "se cayo", "tomber par terre",
+    "religion", "religions", "religious", "god", "gods", "jesus", "christ", "christian", "christians", "christianity", "bible", "biblical", "pray", "prays", "praying", "prayer", "prayers", "worship", "church", "churches", "mosque", "mosques", "islam", "islamic", "muslim", "muslims", "buddha", "buddhism", "buddhist", "hindu", "hinduism", "judaism", "jewish", "synagogue", "spirituality", "crucifix", "crucifixion", "faith", "deity", "holy",
+    "religión", "religioso", "religiosa", "dios", "dioses", "jesús", "cristo", "cristiano", "biblia", "rezar", "rezando", "iglesia", "iglesias", "mezquita", "dieu", "dieux", "jésus", "chrétien", "chrétienne", "prier", "prière", "prières", "église", "églises", "mosquée", "religieux", "religieuse",
+    "cancer", "cancers", "tumor", "tumors", "tumour", "tumours", "disease", "diseases", "illness", "illnesses", "sickness", "chemotherapy", "chemo", "leukemia", "diabetes", "hiv", "aids", "covid", "covid-19", "coronavirus", "pandemic", "epidemic", "infection", "infections", "infected", "infectious", "flu", "influenza", "measles", "malaria", "tuberculosis", "ebola", "plague", "pneumonia", "smallpox", "chickenpox", "dementia", "alzheimer", "alzheimers",
+    "cáncer", "tumores", "enfermedad", "enfermedades", "quimioterapia", "leucemia", "gripe", "pandemia", "epidemia", "infección", "infeccion", "sida", "virus del", "tumeur", "tumeurs", "maladie", "maladies", "chimiothérapie", "chimio", "leucémie", "grippe", "pandémie", "épidémie", "paludisme",
+    "anus", "asylum", "asylums", "prison", "prisons", "prisoner", "prisoners", "imprisoned", "jail", "jails", "jailed", "behind bars", "bars", "behind", "asilo", "manicomio", "prisión", "prision", "prisionero", "prisioneros", "cárcel", "carcel", "cárceles", "preso", "presos", "detrás", "detras", "tras las rejas", "asile", "prisonnier", "prisonniers", "emprisonné", "détenu", "détenus", "derrière", "derriere", "barreaux", "dedo medio", "peineta", "doigt d'honneur", "doigts d'honneur",
+    "agresión", "agresion", "agresiones", "asalto", "asaltos", "agredir", "agredido", "agredida", "agression", "agressions", "agresser", "agressé", "agressée", "rape", "raped", "rapes", "raping", "rapist", "rapists",
+    "violación", "violacion", "violaciones", "violar", "violador", "violada", "viol", "viols", "violer", "violé", "violée", "violeur", "trauma", "traumas", "traumatic", "traumatized", "traumatised", "traumatizing",
+    "traumático", "traumatico", "traumática", "traumatica", "traumatizado", "traumatizada", "traumatisme", "traumatismes", "traumatisé", "traumatisée", "traumatise", "traumatique",
+    # Spanish and French for burn and cigar.
+    "quemar", "quemadura", "quemaduras", "quemado", "quemada", "quemándose", "cigarro", "cigarros", "cigarrillo", "cigarrillos", "tabaco",
+    "brûler", "bruler", "brûlure", "brulure", "brûlures", "brulures", "brûlé", "brule", "cigare", "cigares", "tabac",
+    # Spanish and French for the same: violence, abuse, victims, mourning, funerals, despair.
+    "violencia", "violento", "violenta", "maltrato", "maltratar", "maltratado", "víctima", "victima", "víctimas", "victimas", "luto", "duelo", "funerales", "desesperación", "desesperacion",
+    "violent", "violente", "maltraitance", "maltraité", "maltraite", "victime", "victimes", "deuil", "funérailles", "funerailles", "obsèques", "obseques", "désespoir", "desespoir",
     # weapons and destruction that slipped through for "war", "soldier" and "fighting for war"
     # ("riffles" is a common misspelling in Pixabay tags; "tank" is left out because of "fish tank")
     "rifles", "riffle", "riffles", "firearm", "firearms", "ammunition", "bullet", "bullets", "grenade",
@@ -154,7 +204,7 @@ def _words(text):
 
 # Rude only in French, normal words elsewhere: "con" is "with" in Spanish and
 # "bite" is English. Blocked only in searches typed in French mode.
-FRENCH_ONLY_WORDS = {"con", "cons", "bite", "bites"}
+FRENCH_ONLY_WORDS = {"con", "cons", "bite", "bites", "sang", "d honneur"}  # "d honneur": doigt d'honneur  # "sang": blood in French, sang in English
 # The opposite: a slur in English, but "en retard" means "late" in French.
 # Blocked everywhere (picture tags too, which are English) except searches typed in French mode.
 NOT_IN_FRENCH_WORDS = {"retard", "retards"}
