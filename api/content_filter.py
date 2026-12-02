@@ -48,6 +48,9 @@ BLOCKED_WORDS = {
     # sad family themes that upset young learners ("dad and kids" showed a divorce picture)
     "divorce", "divorced", "divorcing", "riot", "riots", "rioting", "mourning", "mourn", "mourner", "mourners", "mourns", "mourned",
     "violence", "violent", "abuse", "abused", "abuser", "abusive", "bruise", "bruised", "bruises", "victim", "victims", "grief", "grieving", "funeral", "funerals", "despair", "rage", "raging", "enraged",
+    # Spanish and French for the same: violence, abuse, victims, mourning, funerals, despair.
+    "violencia", "violento", "violenta", "maltrato", "maltratar", "maltratado", "víctima", "victima", "víctimas", "victimas", "luto", "duelo", "funerales", "desesperación", "desesperacion",
+    "violent", "violente", "maltraitance", "maltraité", "maltraite", "victime", "victimes", "deuil", "funérailles", "funerailles", "obsèques", "obseques", "désespoir", "desespoir",
     # weapons and destruction that slipped through for "war", "soldier" and "fighting for war"
     # ("riffles" is a common misspelling in Pixabay tags; "tank" is left out because of "fish tank")
     "rifles", "riffle", "riffles", "firearm", "firearms", "ammunition", "bullet", "bullets", "grenade",
