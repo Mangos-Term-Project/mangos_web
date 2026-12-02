@@ -14,6 +14,7 @@ Matching is by whole word, so "butt" does not block "butterfly" or "button".
 import re
 
 BLOCKED_WORDS = {
+    "racism", "racismo", "racisme",
     # Additional requested search exclusions.
     "slave", "slaves", "slavery", "enslave", "enslaved",
     "esclavo", "esclavos", "esclava", "esclavas", "esclavitud",
