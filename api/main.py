@@ -474,7 +474,9 @@ for word in ("aid", "aids", "first aid"):
     HIDDEN_FOR_SEARCH[word] = {850489, 850481, 851240, 850486, 850485, 957433, 957436, 850482, 851239}
 HIDDEN_FOR_SEARCH["love"] = {505878, 2906458}
 HIDDEN_EVERYWHERE = {6759667, 310675, 613708, 7808776, 2690541,
-                     5187986, 3905685, 4763065, 1571343}  # from "strange": trailer, wall of eyes, prison display, Marvel
+                     5187986, 3905685, 4763065, 1571343,  # from "strange": trailer, wall of eyes, prison display, Marvel
+                     1867485, 2961974, 828726,  # from "arm": a tattooed woman, a makeup portrait, a gym workout
+                     2591693, 2591692}  # from "police": riot police at a protest
 
 
 # Checked pictures shown first for a search that is not a vocabulary word, by Pixabay ID.
@@ -700,7 +702,7 @@ def search_images(
                 picked = picked_pictures(word_row["word"].casefold(), key, word_row=word_row)
                 return only_this_hint(picked, word_row, query) | searched
     # v20: mourning, violence and abuse blocked; women-hugging picture hidden; driving; road rage. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v28:{image_type}:{hash_token(query)}"
+    cache_key = f"mangos:images:v32:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
