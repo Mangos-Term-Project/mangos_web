@@ -478,7 +478,8 @@ HIDDEN_EVERYWHERE = {6759667, 310675, 613708, 7808776, 2690541,
                      1867485, 2961974, 828726,  # from "arm": a tattooed woman, a makeup portrait, a gym workout
                      2591693, 2591692,  # from "police": riot police at a protest
                      1846250,  # from "chest": a shirtless bodybuilder
-                     2150164}  # from "shower": a man bathing under a waterfall
+                     2150164,  # from "shower": a man bathing under a waterfall
+                     8643149}  # from "bathroom": a drawing of a woman relaxing in a bathroom
 
 
 # Checked pictures shown first for a search that is not a vocabulary word, by Pixabay ID.
