@@ -71,6 +71,11 @@ BLOCKED_WORDS = {
     "towel", "towels", "spa", "spas", "sauna", "saunas", "toalla", "toallas", "drap de bain", "bath", "baths", "bathe", "bathes", "bathing", "bathtub", "bathtubs", "bañarse", "bañándose", "bañandose", "bañera", "bañeras", "prendre un bain", "bain moussant", "baignade", "baigner", "baignoire",
     "homeless", "homelessness", "homless", "homelss", "homeles", "homelees", "hoemless", "homelessly", "homeless people", "poverty", "hobo", "hobos", "destitute", "beggar", "beggars", "begging", "vagrant",
     "sin hogar", "sin techo", "indigente", "indigentes", "vagabundo", "vagabundos", "mendigo", "mendigos", "pobreza", "miseria", "sans-abri", "sans abri", "sdf", "clochard", "clochards", "mendiant", "mendiants", "pauvreté", "pauvrete", "misère",
+    "trump", "donald trump", "hitler", "adolf hitler", "republican", "republicans", "conservative", "conservatives", "democrat", "democrats", "politics", "political", "politician", "politicians",
+    "republicano", "republicanos", "conservador", "conservadores", "demócrata", "democrata", "demócratas", "político", "politico", "políticos", "républicain", "républicains", "conservateur", "conservateurs", "démocrate", "démocrates", "politique", "politicien", "politiciens",
+    "offender", "offenders", "offensive", "offense", "offence", "sex offender", "ofensivo", "ofensiva", "ofensa", "infractor", "agresor", "offensant", "offensante", "délinquant", "delinquant",
+    "insult", "insults", "insulted", "insulting", "swear", "swears", "swearing", "swore", "sworn", "swear word", "swear words", "cuss", "cussing", "insulto", "insultos", "insultar", "palabrota", "palabrotas", "groserías", "groserias", "insulte", "insultes", "insulter", "juron", "jurons", "gros mot", "gros mots",
+    "middle finger", "middle fingers", "flipping off", "flip off", "flipping the bird", "flip the bird", "dedo medio", "peineta", "doigt d'honneur", "doigts d'honneur",
     "agresión", "agresion", "agresiones", "asalto", "asaltos", "agredir", "agredido", "agredida", "agression", "agressions", "agresser", "agressé", "agressée", "rape", "raped", "rapes", "raping", "rapist", "rapists",
     "violación", "violacion", "violaciones", "violar", "violador", "violada", "viol", "viols", "violer", "violé", "violée", "violeur", "trauma", "traumas", "traumatic", "traumatized", "traumatised", "traumatizing",
     "traumático", "traumatico", "traumática", "traumatica", "traumatizado", "traumatizada", "traumatisme", "traumatismes", "traumatisé", "traumatisée", "traumatise", "traumatique",
@@ -186,7 +191,7 @@ def _words(text):
 
 # Rude only in French, normal words elsewhere: "con" is "with" in Spanish and
 # "bite" is English. Blocked only in searches typed in French mode.
-FRENCH_ONLY_WORDS = {"con", "cons", "bite", "bites", "sang"}  # "sang": blood in French, sang in English
+FRENCH_ONLY_WORDS = {"con", "cons", "bite", "bites", "sang", "d honneur"}  # "d honneur": doigt d'honneur  # "sang": blood in French, sang in English
 # The opposite: a slur in English, but "en retard" means "late" in French.
 # Blocked everywhere (picture tags too, which are English) except searches typed in French mode.
 NOT_IN_FRENCH_WORDS = {"retard", "retards"}
