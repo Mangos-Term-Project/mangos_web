@@ -467,8 +467,14 @@ HIDDEN_FOR_SEARCH = {
 # 310675: a rifle crossed with an arrow ("archery"; tagged only "arrow, silhouette, archery").
 # 613708: a fantasy archer in a revealing outfit ("archery").
 # "love": love locks on a bridge and close-up old hands do not show love.
+# "melt" and "melting": a cloudy iceberg picture.
+HIDDEN_FOR_SEARCH["melt"] = HIDDEN_FOR_SEARCH["melting"] = {1866516}
+# "aid", "aids", "first aid": a series of wooden dolls getting heart massage after an accident.
+for word in ("aid", "aids", "first aid"):
+    HIDDEN_FOR_SEARCH[word] = {850489, 850481, 851240, 850486, 850485, 957433, 957436, 850482, 851239}
 HIDDEN_FOR_SEARCH["love"] = {505878, 2906458}
-HIDDEN_EVERYWHERE = {6759667, 310675, 613708, 7808776, 2690541}
+HIDDEN_EVERYWHERE = {6759667, 310675, 613708, 7808776, 2690541,
+                     5187986, 3905685, 4763065, 1571343}  # from "strange": trailer, wall of eyes, prison display, Marvel
 
 
 # Checked pictures shown first for a search that is not a vocabulary word, by Pixabay ID.
@@ -694,7 +700,7 @@ def search_images(
                 picked = picked_pictures(word_row["word"].casefold(), key, word_row=word_row)
                 return only_this_hint(picked, word_row, query) | searched
     # v20: mourning, violence and abuse blocked; women-hugging picture hidden; driving; road rage. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v25:{image_type}:{hash_token(query)}"
+    cache_key = f"mangos:images:v28:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:

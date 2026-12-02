@@ -48,7 +48,12 @@ BLOCKED_WORDS = {
     # sad family themes that upset young learners ("dad and kids" showed a divorce picture)
     "divorce", "divorced", "divorcing", "riot", "riots", "rioting", "mourning", "mourn", "mourner", "mourners", "mourns", "mourned",
     "violence", "violent", "abuse", "abused", "abuser", "abusive", "bruise", "bruised", "bruises", "victim", "victims", "grief", "grieving", "funeral", "funerals", "despair", "rage", "raging", "enraged", "burn", "burns", "burned", "burnt", "burning", "burnings", "sunburn", "sunburned", "sunburnt",
-    "cigar", "cigars", "tobacco", "assault", "assaults", "assaulted", "assaulting", "violation", "violations", "violate", "violated", "violating",
+    "cigar", "cigars", "tobacco", "assault", "assaults", "assaulted", "assaulting", "violation", "violations", "violate", "violated", "violating", "flattery", "adulación", "adulacion", "flatterie",
+    "weirdo", "weirdos", "creep", "creeps", "stranger", "strangers",
+    "rarito", "rarita", "bicho raro", "desconocido", "desconocida", "desconocidos", "desconocidas", "acosador", "pervertido", "zarbi", "inconnu", "inconnue", "inconnus", "inconnues", "glauque",
+    "hate", "hates", "hated", "hating", "hateful", "hatred", "odio", "odiar", "odioso", "odiosa", "haine", "haïr", "haineux", "haineuse", "déteste", "détester",
+    "bleed", "bleeds", "bleeding", "bled", "sangre", "sangrar", "sangrando", "sangrado", "sangriento", "sangrienta", "saigner", "saigne", "saignement", "saignements", "sanglant", "sanglante",
+    "danger", "dangers", "dangerous", "peligro", "peligros", "peligroso", "peligrosa", "dangereux", "dangereuse",
     "agresión", "agresion", "agresiones", "asalto", "asaltos", "agredir", "agredido", "agredida", "agression", "agressions", "agresser", "agressé", "agressée", "rape", "raped", "rapes", "raping", "rapist", "rapists",
     "violación", "violacion", "violaciones", "violar", "violador", "violada", "viol", "viols", "violer", "violé", "violée", "violeur", "trauma", "traumas", "traumatic", "traumatized", "traumatised", "traumatizing",
     "traumático", "traumatico", "traumática", "traumatica", "traumatizado", "traumatizada", "traumatisme", "traumatismes", "traumatisé", "traumatisée", "traumatise", "traumatique",
@@ -164,7 +169,7 @@ def _words(text):
 
 # Rude only in French, normal words elsewhere: "con" is "with" in Spanish and
 # "bite" is English. Blocked only in searches typed in French mode.
-FRENCH_ONLY_WORDS = {"con", "cons", "bite", "bites"}
+FRENCH_ONLY_WORDS = {"con", "cons", "bite", "bites", "sang"}  # "sang": blood in French, sang in English
 # The opposite: a slur in English, but "en retard" means "late" in French.
 # Blocked everywhere (picture tags too, which are English) except searches typed in French mode.
 NOT_IN_FRENCH_WORDS = {"retard", "retards"}
