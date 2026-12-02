@@ -515,6 +515,13 @@ ONLY_FIRST_FOR_SEARCH.add("women")
 # "driving": Pixabay shows angry drivers. The checked "drive" pictures instead.
 FIRST_FOR_SEARCH["driving"] = [10153221, 1866521, 3092580, 7243436]
 ONLY_FIRST_FOR_SEARCH.add("driving")
+# "fire": the checked campfires and fireplaces from "hot" ("burn" is a blocked word).
+FIRST_FOR_SEARCH["fire"] = [1867275, 123784, 2178749, 1975215]
+ONLY_FIRST_FOR_SEARCH.add("fire")
+# "fear", "scared", "afraid": cartoon scared faces instead of frightening photos.
+for word in ("fear", "scared", "afraid"):
+    FIRST_FOR_SEARCH[word] = [4584552, 4004029, 1683129, 4836210, 1958283]
+    ONLY_FIRST_FOR_SEARCH.add(word)
 
 
 def with_first_pictures(result: dict[str, Any], query: str, key: str) -> dict[str, Any]:
@@ -687,7 +694,7 @@ def search_images(
                 picked = picked_pictures(word_row["word"].casefold(), key, word_row=word_row)
                 return only_this_hint(picked, word_row, query) | searched
     # v20: mourning, violence and abuse blocked; women-hugging picture hidden; driving; road rage. Bump when the filter or FIRST_FOR_SEARCH changes.
-    cache_key = f"mangos:images:v23:{image_type}:{hash_token(query)}"
+    cache_key = f"mangos:images:v25:{image_type}:{hash_token(query)}"
     with get_session_store("search reference pictures") as store:
         cached = store.get(cache_key)
         if cached:
@@ -736,7 +743,7 @@ def picked_pictures(
 ) -> dict[str, Any]:
     """Fetch curated pictures stored on a drawable word row."""
     # Bump the version when words.json pictures change, so learners do not see old picks for 24 hours.
-    cache_key = f"mangos:images:picked:v26:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
+    cache_key = f"mangos:images:picked:v27:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
     with get_session_store("load picked pictures") as store:
         cached = store.get(cache_key)
         if cached:
