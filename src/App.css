@@ -15,6 +15,22 @@
 	padding-bottom: max(48px, var(--language-button-clearance));
 }
 
+@media (max-width: 560px) {
+	.app main {
+		min-width: 0;
+	}
+
+	.app main :is(h1, h2, h3, p, label, a, button, strong) {
+		max-width: 100%;
+		overflow-wrap: anywhere;
+	}
+
+	.app main button {
+		min-width: 0;
+		white-space: normal;
+	}
+}
+
 .app-loading {
 	min-height: 100svh;
 	display: grid;

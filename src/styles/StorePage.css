@@ -51,6 +51,7 @@
 	color: var(--leaf-500);
 	font-size: 0.9rem;
 	font-weight: 650;
+	overflow-wrap: anywhere;
 }
 
 .store-purchase-message[role="alert"] {
@@ -226,5 +227,9 @@
 
 	.store-purchase-button {
 		min-height: 44px;
+		padding: 8px 6px;
+		line-height: 1.2;
+		white-space: normal;
+		overflow-wrap: anywhere;
 	}
 }
