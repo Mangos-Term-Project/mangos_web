@@ -19,3 +19,16 @@ export function requestEmailCode(email) {
 export function verifyEmailCode(code) {
 	return request('/api/account/email/verify', { method: 'POST', body: { code } })
 }
+
+// Other devices are signed out; this one stays signed in.
+export function changePassword({ currentPassword, newPassword }) {
+	return request('/api/account/password', {
+		method: 'PUT',
+		body: { current_password: currentPassword, new_password: newPassword },
+	})
+}
+
+// Permanently deletes the account and everything saved with it.
+export function deleteAccount({ password }) {
+	return request('/api/account', { method: 'DELETE', body: { password } })
+}

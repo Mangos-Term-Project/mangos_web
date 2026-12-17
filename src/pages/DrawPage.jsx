@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FaSearch } from "react-icons/fa";
 import { useNavigate, useParams } from 'react-router-dom'
-import { getNextWord, saveFlashCard as saveFlashCardRequest, updateFlashCardDrawing } from '../api/flashcards.js'
+import { DEFINITION_TRANSLATIONS } from '../data/definitionTranslations.js'
+import { getFlashCard, getNextWord, saveFlashCard as saveFlashCardRequest, updateFlashCardDrawing } from '../api/flashcards.js'
 import { translateDefinition, translateSearchToEnglish, useLanguage } from '../i18n.jsx'
 import { knownEnglish } from '../searchTranslation.js'
 import '../styles/DrawPage.css'
@@ -195,7 +196,13 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 			.then((word) => {
 				if (cancelled) return
 				setCurrentWord(word)
-				if (word) loadPicked(word.word, word.part_of_speech)
+				if (word) {
+					loadPicked(word.word, word.part_of_speech)
+					// The word itself is ready to search: one tap shows its hand-picked pictures.
+					setSearch(word.word)
+					setImages(null)
+					setSearchedFor('')
+				}
 				if (!word) setSaveMessage('You have made flash cards for every available word.')
 			})
 			.catch((error) => {
@@ -211,6 +218,25 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 			cancelled = true
 		}
 	}, [wordRefresh, isEditing])
+
+	// Editing: load the card's word so the page shows the same meaning, suggested searches
+	// and hand-picked pictures as when the card was made.
+	const [editWord, setEditWord] = useState(null)
+	useEffect(() => {
+		if (!isEditing) return undefined
+		let cancelled = false
+		getFlashCard(cardId)
+			.then((card) => {
+				if (cancelled) return
+				setEditWord(card)
+				setSearch(card.word)
+				loadPicked(card.word, card.part_of_speech)
+			})
+			.catch(() => {
+				// The drawing can still be changed without the hints.
+			})
+		return () => { cancelled = true }
+	}, [isEditing, cardId])
 
 	// Put the saved drawing on the canvas once, so the learner can change it.
 	const loadedCardRef = useRef(null)
@@ -384,14 +410,36 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 		}
 	}
 	const hints = useMemo(
-		() => !isLoadingWord && !wordError ? currentWord?.hints ?? [] : [],
-		[isLoadingWord, wordError, currentWord],
+		() => isEditing
+			? editWord?.hints ?? []
+			: !isLoadingWord && !wordError ? currentWord?.hints ?? [] : [],
+		[isEditing, editWord, isLoadingWord, wordError, currentWord],
 	)
+	const shownWord = isEditing ? editWord : currentWord
 	const showPartOfSpeech = hints.length > 1
-	// The word's meaning and suggested searches always stay in English (the team's choice);
-	// only the labels around them follow the selected language.
+	// The word's meaning and suggested searches stay in English (the Fluent Forever method);
+	// a learner who chose Spanish or French can tap to see the meaning in that language too.
+	const [nativeMeanings, setNativeMeanings] = useState({})
+	async function showNativeMeaning(definition) {
+		const key = `${language}:${definition}`
+		if (nativeMeanings[key]) return
+		// Hand-written translations first (src/data/definitionTranslations.js); the online
+		// translator only for a meaning that is not listed there.
+		const written = DEFINITION_TRANSLATIONS[definition]?.[language]
+		if (written) {
+			setNativeMeanings((current) => ({ ...current, [key]: written }))
+			return
+		}
+		setNativeMeanings((current) => ({ ...current, [key]: '…' }))
+		const text = await translateDefinition(definition, language)
+		// The translator gives back the English text when it cannot be reached.
+		setNativeMeanings((current) => ({
+			...current,
+			[key]: text && text !== definition ? text : t('The translation is not available right now.'),
+		}))
+	}
 
-	const pickedGroups = picked && picked.word === currentWord?.word ? picked.groups : null
+	const pickedGroups = picked && picked.word === shownWord?.word ? picked.groups : null
 	// Search results show as one group; hand-picked pictures show one group per part of speech.
 	// Nothing shows until the learner searches; picked pictures are what a search returns.
 	const galleryGroups = searchGroups ?? (images ? [{ part: '', images }] : [])
@@ -445,6 +493,13 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 											<p>
 												<strong>{hint.senses.length > 1 ? `${t('Meaning')} ${index + 1}:` : `${t('Meaning')}:`}</strong> <span lang="en">{sense.definition}</span>
 											</p>
+											{language !== 'en' && (nativeMeanings[`${language}:${sense.definition}`]
+												? <p className="word-hint-native" lang={language}>{nativeMeanings[`${language}:${sense.definition}`]}</p>
+												: (
+													<button className="use-hint-button native-meaning-button" onClick={() => showNativeMeaning(sense.definition)} type="button">
+														{t('Show the meaning in my language')}
+													</button>
+												))}
 											<p>
 												{t(sense.moreSearches?.length ? 'Suggested picture searches:' : 'Suggested picture search:')}{' '}
 												<strong lang="en">{[sense.searchPhrase, ...(sense.moreSearches ?? [])].join(' · ')}</strong>
@@ -581,7 +636,7 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 							<span aria-hidden="true" className="set-completed-icon">🎉</span>
 							<p className="draw-eyebrow">{t('Achievement unlocked')}</p>
 							<h2 id="set-completed-title">{t('Set complete!')}</h2>
-							<p>{t('You finished all 50 cards in')} <strong>{completedSetName}</strong>. {t('Great work!')}</p>
+							<p>{t('You finished all 10 cards in')} <strong>{completedSetName}</strong>. {t('Great work!')}</p>
 							<button className="save-flashcard-button" onClick={closeSetCompletedDialog} type="button">{t('Keep going')}</button>
 						</div>
 					</dialog>

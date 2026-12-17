@@ -9,11 +9,13 @@ import DrawPage from './pages/DrawPage.jsx'
 import QuizPage from './pages/QuizPage.jsx'
 import StorePage from './pages/StorePage.jsx'
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
+import AccountPage from './pages/AccountPage.jsx'
 import NavBar from './components/NavBar.jsx'
 import LanguageSelector from './components/LanguageSelector.jsx'
 import { LanguageProvider } from './i18n.jsx'
 import { getAuthConfig, getCurrentUser, login, logout, register } from './api/auth.js'
-import { getStorePurchases, purchaseStoreItem, recordCorrectQuizAnswer } from './api/economy.js'
+import { getStorePurchases, purchaseStoreItem, recordCardReview, recordCorrectQuizAnswer } from './api/economy.js'
+import { deleteAccount } from './api/account.js'
 import { getFlashCards, getFlashCardSets } from './api/flashcards.js'
 import './App.css'
 
@@ -155,7 +157,18 @@ function AppContent() {
     return result
   }
 
+  // Reviewing a card pays a coin the first time each day.
+  async function handleReviewCard(flashCardId) {
+    const result = await recordCardReview(flashCardId)
+    setUser((currentUser) => currentUser ? { ...currentUser, coins: result.coins } : currentUser)
+    return result
+  }
+
   function handleSaveFlashCard(flashCard) {
+    // Making a card pays coins once (the server returns the new balance).
+    if (typeof flashCard.coins === 'number') {
+      setUser((currentUser) => currentUser ? { ...currentUser, coins: flashCard.coins } : currentUser)
+    }
     const nextFlashCards = [...flashCards, flashCard]
     setFlashCards(nextFlashCards)
     if (flashCard.setId) {
@@ -202,6 +215,17 @@ function AppContent() {
     navigate('/')
   }
 
+  // The server deletes the account, its data and every session; then the app forgets it too.
+  async function handleDeleteAccount({ password }) {
+    await deleteAccount({ password })
+    setUser(null)
+    setSignUpEmailError('')
+    setPurchasedItems([])
+    setFlashCards([])
+    setFlashCardSets([])
+    navigate('/', { replace: true })
+  }
+
   function requireLogin(element) {
     if (!isLoggedIn) return <Navigate to="/" replace />
     return mustVerify ? <Navigate to="/verify-email" replace /> : element
@@ -246,9 +270,9 @@ function AppContent() {
         )} />
         <Route path="/verify-email" element={verifyEmailRoute()} />
         <Route path="/home" element={requireLogin(
-          <MemberPage flashCardSets={flashCardSets} flashCardError={flashCardError} />,
+          <MemberPage flashCardSets={flashCardSets} flashCardError={flashCardError} onReviewCard={handleReviewCard} />,
         )} />
-        <Route path="/house" element={requireLogin(<HousePage accountName={user?.name} items={purchasedItems} />)} />
+        <Route path="/house" element={requireLogin(<HousePage accountName={user?.username} items={purchasedItems} />)} />
         <Route path="/draw" element={requireLogin(
           <DrawPage onSaveFlashCard={handleSaveFlashCard} />,
         )} />
@@ -264,6 +288,9 @@ function AppContent() {
           (flashCardSets ?? []).some((set) => set.status === 'in_review')
             ? <QuizPage flashCardSets={flashCardSets} onCorrectAnswer={handleCorrectQuizAnswer} />
             : <Navigate to="/home" replace />,
+        )} />
+        <Route path="/account" element={requireLogin(
+          <AccountPage onDeleteAccount={handleDeleteAccount} user={user} />,
         )} />
         <Route path="/store" element={requireLogin(
           <StorePage coins={user?.coins ?? 0} onPurchase={handlePurchase} purchasedItems={purchasedItems} />,

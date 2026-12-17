@@ -53,6 +53,16 @@ PASSWORD_MIN_LENGTH = 8
 PASSWORD_MAX_BYTES = 72  # bcrypt only accepts up to 72 bytes
 LOGIN_FAILED = "Incorrect username or password."
 QUIZ_COIN_REWARD = 5
+# Coins for making a card (once per card) and for reviewing one (once per card per day),
+# so every learning step pays, not only the quiz.
+CARD_CREATE_COIN_REWARD = 2
+CARD_REVIEW_COIN_REWARD = 1
+# Cards in a set before it moves into review and unlocks the quiz (was 50).
+SET_CARD_LIMIT = 10
+# Wrong current passwords allowed per account in PASSWORD_FAIL_WINDOW seconds
+# (password change and account deletion).
+PASSWORD_FAIL_LIMIT = 5
+PASSWORD_FAIL_WINDOW = 15 * 60
 STORE_CATALOG = {
     1: ("Catrina", 25),
     2: ("Flippers", 25),
@@ -130,6 +140,19 @@ class QuizAnswerRequest(BaseModel):
 
 class StorePurchaseRequest(BaseModel):
     item_id: int
+
+
+class CardReviewRequest(BaseModel):
+    flashcard_id: UUID
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str = Field(max_length=200)
+    new_password: str = Field(max_length=200)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(max_length=200)
 
 
 class EmailRequest(BaseModel):
@@ -264,6 +287,13 @@ def password_matches(password: str, password_hash: str) -> bool:
         return False
 
 
+def check_new_password(password: str) -> None:
+    if len(password) < PASSWORD_MIN_LENGTH:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters.")
+    if len(password.encode()) > PASSWORD_MAX_BYTES:
+        raise HTTPException(status_code=400, detail="Password must be at most 72 characters.")
+
+
 def user_response(row: dict[str, Any], email_verified: bool) -> dict[str, Any]:
     return {
         "user_id": str(row["user_id"]),
@@ -315,6 +345,20 @@ def get_or_create_in_progress_set(cursor: Any, user_id: str) -> dict[str, Any]:
         (user_id,),
     )
     set_row = cursor.fetchone()
+    if set_row is not None:
+        # A set that already holds SET_CARD_LIMIT cards (for example after the limit was
+        # lowered from 50) moves into review, and a new set starts.
+        cursor.execute(
+            "SELECT COUNT(*) AS card_count FROM flashcard WHERE user_id = %s AND set_id = %s",
+            (user_id, set_row["set_id"]),
+        )
+        if cursor.fetchone()["card_count"] >= SET_CARD_LIMIT:
+            cursor.execute(
+                "UPDATE user_flashcard_sets SET status = 'in_review', is_active = FALSE "
+                "WHERE set_id = %s AND user_id = %s",
+                (set_row["set_id"], user_id),
+            )
+            set_row = None
     if set_row is None:
         cursor.execute(
             "SELECT COUNT(*) AS completed_count FROM user_flashcard_sets "
@@ -330,6 +374,75 @@ def get_or_create_in_progress_set(cursor: Any, user_id: str) -> dict[str, Any]:
         )
         set_row = cursor.fetchone()
     return set_row
+
+
+def word_hints(row: dict[str, Any]) -> list[dict[str, Any]]:
+    """A word's meanings and suggested picture searches, as the Draw page shows them."""
+    return [{
+        "partOfSpeech": row["part_of_speech"],
+        "senses": [{
+            "definition": sense["definition"],
+            "searchPhrase": sense["search_phrase"],
+            "moreSearches": sense.get("more_searches", []),
+        } for sense in row["senses"] or []],
+    }]
+
+
+def award_coins_once(cursor: Any, user_id: str, amount: int, reason: str) -> tuple[int | None, bool]:
+    """Add coins unless this reason was already paid. Returns (balance, awarded).
+
+    The profile row is locked first, so two requests for the same reason cannot both pay.
+    """
+    cursor.execute("SELECT total_coins FROM profiles WHERE user_id = %s FOR UPDATE", (user_id,))
+    profile = cursor.fetchone()
+    if profile is None:
+        return None, False
+    cursor.execute(
+        "SELECT 1 FROM coin_transactions WHERE user_id = %s AND reason = %s",
+        (user_id, reason),
+    )
+    if cursor.fetchone() is not None:
+        return profile["total_coins"], False
+    cursor.execute(
+        "INSERT INTO coin_transactions (user_id, amount, reason) VALUES (%s, %s, %s)",
+        (user_id, amount, reason),
+    )
+    cursor.execute(
+        "UPDATE profiles SET total_coins = total_coins + %s WHERE user_id = %s RETURNING total_coins",
+        (amount, user_id),
+    )
+    return cursor.fetchone()["total_coins"], True
+
+
+def revoke_sessions(user_id: str, keep_token: str | None = None) -> None:
+    """Sign the account out everywhere, except the session with keep_token (if given)."""
+    keep_key = session_key(keep_token) if keep_token else None
+    with get_session_store("revoke sessions") as store:
+        stale = [key for key in store.scan_iter(match=f"{SESSION_KEY_PREFIX}*", count=500)
+                 if key != keep_key and store.get(key) == str(user_id)]
+        if stale:
+            store.delete(*stale)
+
+
+def check_password_attempt(user_id: str, password: str) -> None:
+    """Raise 401 for a wrong current password and 429 after too many wrong tries."""
+    fail_key = f"mangos:password-fail:{user_id}"
+    with get_session_store("check password attempts") as store:
+        failures = int(store.get(fail_key) or 0)
+    if failures >= PASSWORD_FAIL_LIMIT:
+        raise HTTPException(status_code=429, detail="Too many wrong passwords. Please try again in 15 minutes.")
+    with get_connection("check password") as connection, connection.cursor() as cursor:
+        cursor.execute("SELECT password_hash FROM users WHERE user_id = %s", (user_id,))
+        row = cursor.fetchone()
+    if row is None:
+        raise HTTPException(status_code=401, detail="Not logged in.")
+    if not password_matches(password, row["password_hash"]):
+        with get_session_store("count wrong password") as store:
+            with store.pipeline() as pipe:
+                pipe.incr(fail_key).expire(fail_key, PASSWORD_FAIL_WINDOW, nx=True).execute()
+        raise HTTPException(status_code=401, detail="Your current password is not correct.")
+    with get_session_store("reset password attempts") as store:
+        store.delete(fail_key)
 
 
 @app.get("/api/auth/config")
@@ -358,10 +471,7 @@ def register(body: RegisterRequest, request: Request, response: Response) -> dic
             status_code=400,
             detail="Username must be 3 to 30 characters: letters, numbers or underscores.",
         )
-    if len(password) < PASSWORD_MIN_LENGTH:
-        raise HTTPException(status_code=400, detail="Password must be at least 8 characters.")
-    if len(password.encode()) > PASSWORD_MAX_BYTES:
-        raise HTTPException(status_code=400, detail="Password must be at most 72 characters.")
+    check_new_password(password)
 
     password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
@@ -832,7 +942,7 @@ def picked_pictures(
 ) -> dict[str, Any]:
     """Fetch curated pictures stored on a drawable word row."""
     # Bump the version when words.json pictures change, so learners do not see old picks for 24 hours.
-    cache_key = f"mangos:images:picked:v28:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
+    cache_key = f"mangos:images:picked:v31:{word}:{part_of_speech or (word_row or {}).get('part_of_speech', 'any')}"
     with get_session_store("load picked pictures") as store:
         cached = store.get(cache_key)
         if cached:
@@ -897,7 +1007,8 @@ def get_next_word(
             "  JOIN word saved_word ON saved_word.word_id = f.word_id "
             "  WHERE f.user_id = %s AND LOWER(saved_word.word) = LOWER(w.word)"
             ") "
-            "ORDER BY RANDOM() "
+            # Nouns first: they are the easiest words to search for and draw.
+            "ORDER BY CASE w.part_of_speech WHEN 'noun' THEN 0 ELSE 1 END, RANDOM() "
             "LIMIT 1",
             (excluded_words, user_id),
         )
@@ -914,7 +1025,6 @@ def get_next_word(
         )
         card_count = cursor.fetchone()["card_count"]
 
-    senses = row["senses"] or []
     return {
         "word_id": str(row["word_id"]),
         "word": row["word"],
@@ -922,15 +1032,8 @@ def get_next_word(
         "set_id": str(set_row["set_id"]),
         "set_name": set_row["name"],
         "set_card_number": card_count + 1,
-        "set_card_limit": 50,
-        "hints": [{
-            "partOfSpeech": row["part_of_speech"],
-            "senses": [{
-                "definition": sense["definition"],
-                "searchPhrase": sense["search_phrase"],
-                "moreSearches": sense.get("more_searches", []),
-            } for sense in senses],
-        }],
+        "set_card_limit": SET_CARD_LIMIT,
+        "hints": word_hints(row),
     }
 
 
@@ -1040,15 +1143,19 @@ def create_flashcard(body: FlashCardRequest, request: Request) -> dict[str, Any]
             (set_row["set_id"], user_id),
         )
         card_count = cursor.fetchone()["card_count"]
-        if card_count >= 50 and set_row["status"] == "in_progress":
+        if card_count >= SET_CARD_LIMIT and set_row["status"] == "in_progress":
             cursor.execute(
                 "UPDATE user_flashcard_sets SET status = 'in_review', is_active = FALSE "
                 "WHERE set_id = %s AND user_id = %s",
                 (set_row["set_id"], user_id),
             )
             set_row["status"] = "in_review"
+        coins, coins_awarded = award_coins_once(
+            cursor, user_id, CARD_CREATE_COIN_REWARD, f"card_created:{flashcard_id}")
 
     return {
+        "coins": coins,
+        "coinsAwarded": CARD_CREATE_COIN_REWARD if coins_awarded else 0,
         "id": str(flashcard_id),
         "name": word_row["word"],
         "drawing": body.drawing,
@@ -1058,6 +1165,54 @@ def create_flashcard(body: FlashCardRequest, request: Request) -> dict[str, Any]
         "setCardNumber": card_count,
         "setCompleted": set_row["status"] == "in_review",
     }
+
+
+@app.get("/api/flashcards/{flashcard_id}")
+def get_flashcard(flashcard_id: UUID, request: Request) -> dict[str, Any]:
+    """One of the learner's own cards with its word's meanings and suggested searches,
+    so editing a drawing shows the same help as creating it."""
+    user_id = verified_user_id(request)
+    with get_connection("fetch flash card") as connection, connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT f.flashcard_id, f.set_id, w.word_id, w.word, w.part_of_speech, w.senses, p.drawing_url "
+            "FROM flashcard f JOIN word w ON w.word_id = f.word_id "
+            "LEFT JOIN user_flashcard_progress p ON p.user_id = f.user_id AND p.flashcard_id = f.flashcard_id "
+            "WHERE f.flashcard_id = %s AND f.user_id = %s",
+            (str(flashcard_id), user_id),
+        )
+        row = cursor.fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="That flash card could not be found.")
+    return {
+        "id": str(row["flashcard_id"]),
+        "name": row["word"],
+        "drawing": row["drawing_url"],
+        "setId": str(row["set_id"]),
+        "word_id": str(row["word_id"]),
+        "word": row["word"],
+        "part_of_speech": row["part_of_speech"],
+        "hints": word_hints(row),
+    }
+
+
+@app.post("/api/review/card")
+def record_card_review(body: CardReviewRequest, request: Request) -> dict[str, Any]:
+    """Pays CARD_REVIEW_COIN_REWARD the first time each day a learner reviews one of their cards."""
+    user_id = verified_user_id(request)
+    with get_connection("record card review") as connection, connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT 1 FROM flashcard WHERE flashcard_id = %s AND user_id = %s",
+            (str(body.flashcard_id), user_id),
+        )
+        if cursor.fetchone() is None:
+            raise HTTPException(status_code=404, detail="That flash card could not be found.")
+        cursor.execute("SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS today")
+        today = cursor.fetchone()["today"]
+        coins, awarded = award_coins_once(
+            cursor, user_id, CARD_REVIEW_COIN_REWARD, f"card_review:{body.flashcard_id}:{today}")
+    if coins is None:
+        raise HTTPException(status_code=404, detail="Profile not found.")
+    return {"coins": coins, "coins_awarded": awarded, "amount": CARD_REVIEW_COIN_REWARD if awarded else 0}
 
 
 @app.put("/api/flashcards/{flashcard_id}")
@@ -1377,6 +1532,41 @@ def verify_email_code(body: EmailCodeRequest, request: Request) -> dict[str, Any
     if failure is not None:
         raise failure
     return status
+
+
+@app.put("/api/account/password")
+def change_password(body: PasswordChangeRequest, request: Request) -> dict[str, bool]:
+    """Change the password after checking the current one. Other devices are signed out."""
+    user_id = authenticated_user_id(request)
+    check_new_password(body.new_password)
+    if body.new_password == body.current_password:
+        raise HTTPException(status_code=400, detail="Choose a new password that is different from the current one.")
+    check_password_attempt(user_id, body.current_password)
+    password_hash = bcrypt.hashpw(body.new_password.encode(), bcrypt.gensalt()).decode()
+    with get_connection("change password") as connection, connection.cursor() as cursor:
+        cursor.execute("UPDATE users SET password_hash = %s WHERE user_id = %s", (password_hash, user_id))
+    revoke_sessions(user_id, keep_token=request.cookies.get(SESSION_COOKIE))
+    return {"ok": True}
+
+
+@app.delete("/api/account")
+def delete_account(body: DeleteAccountRequest, request: Request, response: Response) -> dict[str, bool]:
+    """Permanently delete the account and everything saved with it, after checking the password.
+
+    Cards, drawings, sets, coins, pets, email and codes go with it (their foreign keys
+    cascade from users; store purchases do not, so they are deleted first).
+    """
+    user_id = authenticated_user_id(request)
+    check_password_attempt(user_id, body.password)
+    with get_connection("delete account") as connection, connection.cursor() as cursor:
+        cursor.execute("SELECT user_id FROM users WHERE user_id = %s FOR UPDATE", (user_id,))
+        cursor.execute("DELETE FROM user_store_purchases WHERE user_id = %s", (user_id,))
+        cursor.execute("DELETE FROM users WHERE user_id = %s", (user_id,))
+    revoke_sessions(user_id)
+    with get_session_store("clear password attempts") as store:
+        store.delete(f"mangos:password-fail:{user_id}")
+    clear_session_cookie(response, request)
+    return {"ok": True}
 
 
 @app.post("/api/auth/logout")

@@ -21,3 +21,11 @@ export function purchaseStoreItem(itemId) {
 		body: { item_id: itemId },
 	})
 }
+
+// Pays a coin the first time each day a card is reviewed.
+export function recordCardReview(flashCardId) {
+	return request('/api/review/card', {
+		method: 'POST',
+		body: { flashcard_id: flashCardId },
+	})
+}
