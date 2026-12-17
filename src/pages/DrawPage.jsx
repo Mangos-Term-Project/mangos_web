@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FaSearch } from "react-icons/fa";
 import { useNavigate, useParams } from 'react-router-dom'
+import { DEFINITION_TRANSLATIONS } from '../data/definitionTranslations.js'
 import { getFlashCard, getNextWord, saveFlashCard as saveFlashCardRequest, updateFlashCardDrawing } from '../api/flashcards.js'
 import { translateDefinition, translateSearchToEnglish, useLanguage } from '../i18n.jsx'
 import { knownEnglish } from '../searchTranslation.js'
@@ -422,6 +423,13 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 	async function showNativeMeaning(definition) {
 		const key = `${language}:${definition}`
 		if (nativeMeanings[key]) return
+		// Hand-written translations first (src/data/definitionTranslations.js); the online
+		// translator only for a meaning that is not listed there.
+		const written = DEFINITION_TRANSLATIONS[definition]?.[language]
+		if (written) {
+			setNativeMeanings((current) => ({ ...current, [key]: written }))
+			return
+		}
 		setNativeMeanings((current) => ({ ...current, [key]: '…' }))
 		const text = await translateDefinition(definition, language)
 		// The translator gives back the English text when it cannot be reached.
