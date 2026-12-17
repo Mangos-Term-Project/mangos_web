@@ -636,7 +636,7 @@ function DrawPage({ onSaveFlashCard, onUpdateFlashCard, flashCards = [] }) {
 							<span aria-hidden="true" className="set-completed-icon">🎉</span>
 							<p className="draw-eyebrow">{t('Achievement unlocked')}</p>
 							<h2 id="set-completed-title">{t('Set complete!')}</h2>
-							<p>{t('You finished all 20 cards in')} <strong>{completedSetName}</strong>. {t('Great work!')}</p>
+							<p>{t('You finished all 10 cards in')} <strong>{completedSetName}</strong>. {t('Great work!')}</p>
 							<button className="save-flashcard-button" onClick={closeSetCompletedDialog} type="button">{t('Keep going')}</button>
 						</div>
 					</dialog>

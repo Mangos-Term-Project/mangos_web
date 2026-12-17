@@ -58,7 +58,7 @@ QUIZ_COIN_REWARD = 5
 CARD_CREATE_COIN_REWARD = 2
 CARD_REVIEW_COIN_REWARD = 1
 # Cards in a set before it moves into review and unlocks the quiz (was 50).
-SET_CARD_LIMIT = 20
+SET_CARD_LIMIT = 10
 # Wrong current passwords allowed per account in PASSWORD_FAIL_WINDOW seconds
 # (password change and account deletion).
 PASSWORD_FAIL_LIMIT = 5

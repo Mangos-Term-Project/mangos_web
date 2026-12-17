@@ -98,7 +98,7 @@ function MemberPage({ flashCardSets, flashCardError, onReviewCard }) {
               <span className="activity-card-copy">
                 <span className="activity-eyebrow">{t('Build your vocabulary')}</span>
                 <span className="activity-title">{t('Create your')}<br />{t('Flash Cards')}</span>
-                <span className="activity-link">{t('Make a set of 20 cards')} <span aria-hidden="true">→</span></span>
+                <span className="activity-link">{t('Make a set of 10 cards')} <span aria-hidden="true">→</span></span>
               </span>
             </Link>
 
@@ -248,7 +248,7 @@ function MemberPage({ flashCardSets, flashCardError, onReviewCard }) {
                 </div>
               ) : (
                 <p className="flashcard-modal-empty">
-                  {t('No sets are ready to quiz yet. Keep creating flash cards—your set will be ready after 20 cards.')}
+                  {t('No sets are ready to quiz yet. Keep creating flash cards—your set will be ready after 10 cards.')}
                 </p>
               )}
             </div>
