@@ -460,3 +460,10 @@
 		height: 175px;
 	}
 }
+.flashcard-review-coin {
+	min-height: 1.4em;
+	margin: 10px 0 0;
+	color: var(--mango-600);
+	font-weight: 800;
+	text-align: center;
+}

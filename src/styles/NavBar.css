@@ -168,8 +168,21 @@
 		font-size: 0.68rem;
 	}
 
+	/* Four buttons share the pill on a phone: keep each label on one line. */
+	.brand-mark span:not(.brand-fruit),
+	.nav-icon-button span {
+		white-space: nowrap;
+		overflow-wrap: normal;
+		font-size: 0.6rem;
+	}
+
 	.brand-fruit {
 		font-size: 1.25rem;
+	}
+
+	/* The coin icon and the number say enough on a phone; the label stays for screen readers. */
+	.coin-balance-label {
+		display: none;
 	}
 
 	.account-actions {

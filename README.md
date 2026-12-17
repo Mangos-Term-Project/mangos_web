@@ -21,3 +21,4 @@ More detail:
   - **Quick start, no Docker:** put the team's shared Supabase and Upstash links in `.env`. This is the live data, so be careful.
   - **Your own local copy:** PostgreSQL and Redis in Docker (`docker-compose.local.yml`), with every table and word built by `python api/db/setup_local.py`. No Supabase access needed.
 - Words, definitions, suggested searches and hand-picked pictures: edit `api/db/words.json` (see [api/README.md](api/README.md#drawable-vocabulary)).
+- API tests: with the local database running (Option B), `python -m pytest api/tests -q`. They refuse to run against the shared Supabase or Upstash data.

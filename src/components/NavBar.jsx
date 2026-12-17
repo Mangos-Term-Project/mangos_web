@@ -1,4 +1,4 @@
-import { FaHome, FaStore } from "react-icons/fa";
+import { FaHome, FaStore, FaUserCircle } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom'
 import { useLanguage } from '../i18n.jsx'
 import '../styles/NavBar.css'
@@ -24,6 +24,10 @@ function NavBar({ onSignOut, onLogin, onCreateAccount, isLoggedIn, canLearn = tr
             <NavLink aria-label="Store" className="nav-icon-button" to="/store">
               <FaStore className="nav-icon" />
               <span>{t('Store')}</span>
+            </NavLink>
+            <NavLink aria-label="Account" className="nav-icon-button" to="/account">
+              <FaUserCircle className="nav-icon" />
+              <span>{t('Account')}</span>
             </NavLink>
           </nav>
         )}

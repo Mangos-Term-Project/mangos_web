@@ -5,6 +5,15 @@ import { useLanguage } from '../i18n.jsx'
 
 const EMPTY_FLASH_CARDS = []
 
+function shuffled(items) {
+	const copy = [...items]
+	for (let index = copy.length - 1; index > 0; index -= 1) {
+		const randomIndex = Math.floor(Math.random() * (index + 1))
+		;[copy[index], copy[randomIndex]] = [copy[randomIndex], copy[index]]
+	}
+	return copy
+}
+
 function makeChoices(correctCard, flashCards) {
 	const distractors = flashCards.filter((card) => card.id !== correctCard.id)
 	for (let index = distractors.length - 1; index > 0; index -= 1) {
@@ -26,7 +35,15 @@ function QuizPage({ flashCardSets, onCorrectAnswer }) {
 	const flashCardSet = setId
 		? availableSets.find((set) => set.id === setId)
 		: availableSets[0]
-	const flashCards = flashCardSet ? flashCardSet.flashCards : EMPTY_FLASH_CARDS
+	const setCards = flashCardSet ? flashCardSet.flashCards : EMPTY_FLASH_CARDS
+	// Questions come in a new random order each time a set is quizzed (cards are stored A to Z).
+	// Keyed on the set and its card ids, so an edited drawing does not reshuffle a quiz in progress.
+	const cardKey = setCards.map((card) => card.id).join(',')
+	const order = useMemo(() => shuffled(cardKey ? cardKey.split(',') : []), [cardKey])
+	const flashCards = useMemo(() => {
+		const byId = new Map(setCards.map((card) => [card.id, card]))
+		return order.map((id) => byId.get(id)).filter(Boolean)
+	}, [order, setCards])
 	const [currentCardIndex, setCurrentCardIndex] = useState(0)
 	const [selectedChoice, setSelectedChoice] = useState(null)
 	const [isChecked, setIsChecked] = useState(false)

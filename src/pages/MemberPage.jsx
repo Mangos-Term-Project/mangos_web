@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import '../styles/MemberPage.css'
 import { useLanguage } from '../i18n.jsx'
 
-function MemberPage({ flashCardSets, flashCardError }) {
+function MemberPage({ flashCardSets, flashCardError, onReviewCard }) {
   const { t } = useLanguage()
   const navigate = useNavigate()
   // Set by the Draw page after a card's drawing was changed.
@@ -12,6 +12,9 @@ function MemberPage({ flashCardSets, flashCardError }) {
   const [isQuizPickerOpen, setIsQuizPickerOpen] = useState(false)
   const [currentCardIndex, setCurrentCardIndex] = useState(0)
   const [isRevealed, setIsRevealed] = useState(false)
+  const [reviewCoinMessage, setReviewCoinMessage] = useState('')
+  // Cards already reported this visit, so flipping back and forth sends one request per card.
+  const reviewedCardIds = useRef(new Set())
   const reviewDialogRef = useRef(null)
   const quizPickerDialogRef = useRef(null)
 
@@ -29,7 +32,22 @@ function MemberPage({ flashCardSets, flashCardError }) {
     if (!isQuizPickerOpen && dialog.open) dialog.close()
   }, [isQuizPickerOpen])
 
+  // Seeing a card's drawing counts as reviewing it: a coin the first time each day.
+  async function revealCard(card) {
+    const revealing = !isRevealed
+    setIsRevealed(revealing)
+    if (!revealing || !onReviewCard || reviewedCardIds.current.has(card.id)) return
+    reviewedCardIds.current.add(card.id)
+    try {
+      const result = await onReviewCard(card.id)
+      setReviewCoinMessage(result.coins_awarded ? `+${result.amount} ${t('coin for reviewing!')}` : '')
+    } catch {
+      reviewedCardIds.current.delete(card.id)
+    }
+  }
+
   function openSet(flashCardSet) {
+    setReviewCoinMessage('')
     setCurrentCardIndex(0)
     setIsRevealed(false)
     setSelectedSet(flashCardSet)
@@ -60,6 +78,7 @@ function MemberPage({ flashCardSets, flashCardError }) {
   function moveCard(direction) {
     setCurrentCardIndex((index) => index + direction)
     setIsRevealed(false)
+    setReviewCoinMessage('')
   }
 
   const currentCard = selectedSet?.flashCards[currentCardIndex]
@@ -79,7 +98,7 @@ function MemberPage({ flashCardSets, flashCardError }) {
               <span className="activity-card-copy">
                 <span className="activity-eyebrow">{t('Build your vocabulary')}</span>
                 <span className="activity-title">{t('Create your')}<br />{t('Flash Cards')}</span>
-                <span className="activity-link">{t('Make a set of 50 cards')} <span aria-hidden="true">→</span></span>
+                <span className="activity-link">{t('Make a set of 20 cards')} <span aria-hidden="true">→</span></span>
               </span>
             </Link>
 
@@ -157,7 +176,7 @@ function MemberPage({ flashCardSets, flashCardError }) {
                       aria-label={isRevealed ? `${t('Show the word')} ${currentCard.name}` : `${t('Reveal drawing for')} ${currentCard.name}`}
                       aria-pressed={isRevealed}
                       className="flashcard-review-item"
-                      onClick={() => setIsRevealed((revealed) => !revealed)}
+                      onClick={() => revealCard(currentCard)}
                       type="button"
                     >
                       <span className="flashcard-review-face">
@@ -171,6 +190,8 @@ function MemberPage({ flashCardSets, flashCardError }) {
                         {isRevealed ? t('Tap to see the word') : t('Tap to reveal the drawing')}
                       </span>
                     </button>
+
+                    <p aria-live="polite" className="flashcard-review-coin" role="status">{reviewCoinMessage}</p>
 
                     <button
                       className="flashcard-edit-button"
@@ -227,7 +248,7 @@ function MemberPage({ flashCardSets, flashCardError }) {
                 </div>
               ) : (
                 <p className="flashcard-modal-empty">
-                  {t('No sets are ready to quiz yet. Keep creating flash cards—your set will be ready after 50 cards.')}
+                  {t('No sets are ready to quiz yet. Keep creating flash cards—your set will be ready after 20 cards.')}
                 </p>
               )}
             </div>
