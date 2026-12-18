@@ -3550,13 +3550,41 @@
       {
         "definition": "A word or symbol for an amount, like 1, 2, or 3.",
         "search_phrase": "colorful numbers",
-        "more_searches": [],
+        "more_searches": [
+          "cartoon numbers 1 to 9"
+        ],
         "pixabay_image_ids": [
-          1866497,
           4014181,
           181539,
-          9967530
-        ]
+          9967530,
+          149951,
+          149952,
+          149953,
+          149954,
+          149955,
+          149956,
+          149957,
+          149958,
+          149959
+        ],
+        "hint_pictures": {
+          "colorful numbers": [
+            4014181,
+            181539,
+            9967530
+          ],
+          "cartoon numbers 1 to 9": [
+            149951,
+            149952,
+            149953,
+            149954,
+            149955,
+            149956,
+            149957,
+            149958,
+            149959
+          ]
+        }
       }
     ]
   },
