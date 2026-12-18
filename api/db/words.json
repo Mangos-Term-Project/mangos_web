@@ -440,10 +440,9 @@
     "senses": [
       {
         "definition": "Not the same.",
-        "search_phrase": "different colors",
+        "search_phrase": "the fish that is different",
         "more_searches": [],
         "pixabay_image_ids": [
-          7085916,
           1356079,
           1356062,
           8839570
@@ -3500,8 +3499,6 @@
         "more_searches": [],
         "pixabay_image_ids": [
           2063053,
-          146679,
-          311163,
           1714231
         ]
       }
