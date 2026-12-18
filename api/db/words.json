@@ -5860,14 +5860,26 @@
     "senses": [
       {
         "definition": "To require something.",
-        "search_phrase": "thirsty or hungry",
-        "more_searches": [],
+        "search_phrase": "thirsty",
+        "more_searches": [
+          "hungry"
+        ],
         "pixabay_image_ids": [
           4294637,
           4294629,
           9569023,
           4291379
-        ]
+        ],
+        "hint_pictures": {
+          "thirsty": [
+            4294637,
+            4294629
+          ],
+          "hungry": [
+            9569023,
+            4291379
+          ]
+        }
       }
     ]
   },
