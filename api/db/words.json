@@ -728,13 +728,25 @@
       {
         "definition": "From another country.",
         "search_phrase": "passport",
-        "more_searches": [],
+        "more_searches": [
+          "traveling to another country"
+        ],
         "pixabay_image_ids": [
           8621284,
           7293705,
           9838867,
           3953229
-        ]
+        ],
+        "hint_pictures": {
+          "passport": [
+            8621284,
+            9838867
+          ],
+          "traveling to another country": [
+            7293705,
+            3953229
+          ]
+        }
       }
     ]
   },
@@ -830,7 +842,6 @@
           "green check"
         ],
         "pixabay_image_ids": [
-          8081644,
           1748813,
           31664,
           1429327,
@@ -838,7 +849,6 @@
         ],
         "hint_pictures": {
           "thumbs up": [
-            8081644,
             1748813,
             31664,
             1429327
@@ -858,12 +868,23 @@
       {
         "definition": "Very good.",
         "search_phrase": "celebration fireworks",
-        "more_searches": [],
+        "more_searches": [
+          "kids jumping for joy"
+        ],
         "pixabay_image_ids": [
           3297107,
           9293297,
           152044
-        ]
+        ],
+        "hint_pictures": {
+          "celebration fireworks": [
+            9293297,
+            152044
+          ],
+          "kids jumping for joy": [
+            3297107
+          ]
+        }
       },
       {
         "definition": "Very large.",
@@ -1160,15 +1181,27 @@
       {
         "definition": "After all others; final.",
         "search_phrase": "december 31 calendar",
-        "more_searches": [],
+        "more_searches": [
+          "last day of school"
+        ],
         "pixabay_image_ids": [
           157969,
           160983,
           1064044,
           41473,
-          2192605,
-          4927530
-        ]
+          2192605
+        ],
+        "hint_pictures": {
+          "december 31 calendar": [
+            157969,
+            160983,
+            1064044,
+            41473
+          ],
+          "last day of school": [
+            2192605
+          ]
+        }
       }
     ]
   },
@@ -1671,7 +1704,7 @@
     "senses": [
       {
         "definition": "Prepared to do something.",
-        "search_phrase": "starting blocks",
+        "search_phrase": "ready to start a race",
         "more_searches": [],
         "pixabay_image_ids": [
           1013719,
@@ -2057,7 +2090,7 @@
     "senses": [
       {
         "definition": "Helpful for doing something.",
-        "search_phrase": "toolbox",
+        "search_phrase": "useful tools",
         "more_searches": [],
         "pixabay_image_ids": [
           310409,
@@ -4039,13 +4072,25 @@
       {
         "definition": "One of the ways your body notices things, like sight or touch.",
         "search_phrase": "smell flower",
-        "more_searches": [],
+        "more_searches": [
+          "sense of hearing"
+        ],
         "pixabay_image_ids": [
           19033,
           1963807,
           2973126,
           4861734
-        ]
+        ],
+        "hint_pictures": {
+          "smell flower": [
+            19033,
+            1963807,
+            4861734
+          ],
+          "sense of hearing": [
+            2973126
+          ]
+        }
       }
     ]
   },
@@ -4218,13 +4263,25 @@
       {
         "definition": "A group of people working or playing together.",
         "search_phrase": "soccer team kids",
-        "more_searches": [],
+        "more_searches": [
+          "hands joined in a circle"
+        ],
         "pixabay_image_ids": [
           3023031,
           7392838,
           2093961,
           2447163
-        ]
+        ],
+        "hint_pictures": {
+          "soccer team kids": [
+            3023031,
+            7392838,
+            2093961
+          ],
+          "hands joined in a circle": [
+            2447163
+          ]
+        }
       }
     ]
   },
@@ -5359,7 +5416,7 @@
     "senses": [
       {
         "definition": "To take place.",
-        "search_phrase": "surprise",
+        "search_phrase": "accidents happen",
         "more_searches": [],
         "pixabay_image_ids": [
           9775963,
@@ -5690,16 +5747,12 @@
           "losing first place"
         ],
         "pixabay_image_ids": [
-          1060918,
-          2934884,
           1622529,
           6615195,
           5674028
         ],
         "hint_pictures": {
           "second place": [
-            1060918,
-            2934884,
             1622529,
             6615195
           ],
@@ -6237,14 +6290,28 @@
     "senses": [
       {
         "definition": "To begin.",
-        "search_phrase": "race starting line",
-        "more_searches": [],
+        "search_phrase": "start button and sign",
+        "more_searches": [
+          "race beginning"
+        ],
         "pixabay_image_ids": [
-          1013719,
-          1013674,
-          1013729,
-          2835096
-        ]
+          9654633,
+          948020,
+          1414148,
+          862274,
+          1590051
+        ],
+        "hint_pictures": {
+          "start button and sign": [
+            9654633,
+            948020,
+            1414148
+          ],
+          "race beginning": [
+            862274,
+            1590051
+          ]
+        }
       }
     ]
   },
