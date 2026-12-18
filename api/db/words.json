@@ -1580,11 +1580,21 @@
       {
         "definition": "Having very little money.",
         "search_phrase": "empty wallet",
-        "more_searches": [],
+        "more_searches": [
+          "empty piggy bank"
+        ],
         "pixabay_image_ids": [
           4025287,
           5688115
-        ]
+        ],
+        "hint_pictures": {
+          "empty wallet": [
+            5688115
+          ],
+          "empty piggy bank": [
+            4025287
+          ]
+        }
       }
     ]
   },
