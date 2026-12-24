@@ -106,3 +106,14 @@ the Digital Nutrition Label.
 | Review | Card returns after 2n weeks | Quiz over a whole set |
 | Sessions | Redis | PostgreSQL at Alpha, Redis at RC |
 | Accounts | Name, username, password | Plus a verified email |
+
+### Development activity
+
+![Commits per week on the main branch](docs/commits-per-week.png)
+
+Number of commits on the main branch each week. Dashed lines mark the
+checkpoints; blue bars represent the three weeks before the RC.
+
+![Pull requests merged by the RC, by area](docs/pull-requests-by-area.png)
+
+The 58 pull requests merged by the RC, grouped by area of the app.
