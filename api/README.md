@@ -1,20 +1,8 @@
 # Mangos Python API
 
-This file explains how to run, rebuild and deploy Mangos, and lists its stack,
-database tables and API endpoints. The paper about Mangos points here for these
-details.
-
-## Stack
-
-| Layer | Technology | Role |
-| --- | --- | --- |
-| Client | React 19, React Router 7, Vite 8 | One-page app for web and phone |
-| App install | vite-plugin-pwa (manifest and service worker) | Installs from Chrome or Safari; caches app files only |
-| API | Python 3.10+, FastAPI (`api/main.py`) | One app serving every `/api` route |
-| Hosting | Vercel | Static site plus one serverless Python function |
-| Data | PostgreSQL 17 (Supabase), psycopg2 | Accounts, words, cards, drawings, coins |
-| Cache | Redis (Upstash) | Sessions, search cache, rate limits |
-| Outside services | Pixabay, SMTP, MyMemory | Pictures, email codes, translations (MyMemory is called from the browser) |
+This file explains how to run, rebuild and deploy Mangos. The stack, data,
+database tables, API endpoints and class diagram are in the
+[Technical reference](../README.md#technical-reference) of the main README.
 
 ## Rebuild it from this repository
 
@@ -198,31 +186,3 @@ logged, with the API key redacted and the request URL/query omitted. A
 User-Agent identifies Mangos; it does not bypass provider restrictions.
 
 Run provider unit tests: python -m unittest discover -s tests -v
-
-## Database tables
-
-The full layout is in `api/db/schema.sql`.
-
-| Table | Purpose and key rules |
-| --- | --- |
-| `users`, `profiles` | Unique username, bcrypt hash, coin balance (never below zero) |
-| `sessions` | Session table used at Alpha; sessions now live in Redis |
-| `word` | The 300 words with senses: definition, suggested searches, picture IDs |
-| `user_flashcard_sets` | Named sets; only one in progress per learner |
-| `flashcard`, `user_flashcard_progress` | One card per learner per word, with the drawing and review counts |
-| `coin_transactions` | Every reward; one quiz reward per card (unique index) |
-| `user_store_purchases` | Pets bought and the price paid |
-| `pets`, `user_pets` | Pet catalogue and the pets each learner owns |
-| `user_emails`, `email_verification_codes` | Verified address; hashed six digit codes with expiry |
-
-## API endpoints
-
-All routes are in `api/main.py`.
-
-| Area | Endpoints |
-| --- | --- |
-| Accounts | `GET /api/auth/config`, `GET /api/auth/me`; `POST /api/auth/register`, `/api/auth/login`, `/api/auth/logout`; `PUT /api/account/password`; `DELETE /api/account` |
-| Email | `GET /api/account`; `POST /api/account/email`, `/api/account/email/verify` |
-| Words and pictures | `GET /api/words/next`, `/api/images/search`, `/api/images/word` |
-| Cards | `GET /api/flashcard-sets`, `/api/flashcards`, `/api/flashcards/{id}`; `POST /api/flashcards`; `PUT /api/flashcards/{id}` |
-| Quiz, review and store | `POST /api/quiz/answer`, `/api/review/card`; `GET`, `POST /api/store/purchases` |
