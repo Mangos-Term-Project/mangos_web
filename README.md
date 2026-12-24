@@ -213,7 +213,7 @@ Pixabay HTTP status and a bounded response body are returned to the caller and
 logged, with the API key redacted and the request URL/query omitted. A
 User-Agent identifies Mangos; it does not bypass provider restrictions.
 
-Run provider unit tests (from the `api/` directory): python -m unittest discover -s tests -v
+Run the API tests with the local database running (Option B): python -m pytest api/tests -q
 
 ## Technical reference
 
